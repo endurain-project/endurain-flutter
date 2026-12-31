@@ -8,6 +8,7 @@
 // out of the automatic SafeArea) still keep interactive controls reachable.
 import 'package:endurain/core/constants/map_constants.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
+import 'package:endurain/shared/adaptive/adaptive_bar_button.dart';
 import 'package:endurain/shared/adaptive/adaptive_scaffold.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -111,4 +112,40 @@ void main() {
       );
     },
   );
+
+  for (final isApple in [false, true]) {
+    testWidgets('actions sit at the end of the title bar and name themselves, '
+        '${isApple ? 'cupertino' : 'material'}', (tester) async {
+      PlatformUtils.debugIsApplePlatformOverride = isApple;
+      final semantics = tester.ensureSemantics();
+      var pressed = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AdaptiveScaffold(
+            title: 'Steps',
+            actions: [
+              AdaptiveBarButton(
+                label: 'Log steps',
+                materialIcon: Icons.add,
+                cupertinoIcon: Icons.add,
+                onPressed: () => pressed++,
+              ),
+            ],
+            body: const SizedBox.expand(),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byIcon(Icons.add));
+      expect(pressed, 1);
+      expect(
+        tester.getCenter(find.byIcon(Icons.add)).dx,
+        greaterThan(tester.getCenter(find.text('Steps')).dx),
+      );
+      final node = tester.getSemantics(find.byIcon(Icons.add));
+      expect('${node.label}${node.tooltip}', 'Log steps');
+      expect(node.flagsCollection.isButton, isTrue);
+      semantics.dispose();
+    });
+  }
 }

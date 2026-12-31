@@ -170,6 +170,30 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem sikerült beolvasni az egészségügyi adatokat';
 
   @override
+  String get errorHealthRecordsLoadFailed =>
+      'Az egészségadatait nem sikerült betölteni. Próbálja újra.';
+
+  @override
+  String get errorHealthRecordsSaveFailed =>
+      'A módosítást nem sikerült menteni. Próbálja újra.';
+
+  @override
+  String get errorHealthEntryChanged =>
+      'Ezt időközben máshol módosították. Ellenőrizze, és mentse újra.';
+
+  @override
+  String get errorHealthEntryExists =>
+      'Erre a napra már van saját bejegyzése. A módosításához mentse újra.';
+
+  @override
+  String get errorHealthEntryInvalid =>
+      'A kiszolgáló nem fogadta el ezeket az értékeket. Ellenőrizze őket, és próbálja újra.';
+
+  @override
+  String get errorHealthFastOverlaps =>
+      'Ez a böjt átfedésben van egy másikkal, vagy egy másik böjt még folyamatban van.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Az edzést nem sikerült menteni az egészségadatokba';
 
@@ -1608,6 +1632,709 @@ class AppLocalizationsHu extends AppLocalizations {
   String get healthSyncRestore => 'Visszaállítás';
 
   @override
+  String get healthTab => 'Egészség';
+
+  @override
+  String get healthGroupRecovery => 'Regeneráció';
+
+  @override
+  String get healthGroupBody => 'Test';
+
+  @override
+  String get healthGroupHabits => 'Napi szokások';
+
+  @override
+  String get healthMetricSleep => 'Alvás';
+
+  @override
+  String get healthMetricRestingHeartRate => 'Nyugalmi pulzus';
+
+  @override
+  String get healthMetricOvernightHrv => 'Éjszakai HRV';
+
+  @override
+  String get healthMetricSkinTemperature => 'Bőrhőmérséklet';
+
+  @override
+  String get healthMetricWeight => 'Testsúly';
+
+  @override
+  String get healthMetricSteps => 'Lépések';
+
+  @override
+  String get healthMetricWater => 'Víz';
+
+  @override
+  String get healthMetricFasting => 'Böjt';
+
+  @override
+  String get healthMetricBowelMovements => 'Székletürítés';
+
+  @override
+  String get healthFromBaseline => 'A szokásos értékéhez képest';
+
+  @override
+  String get healthNoDataToday => 'Ma nincs adat';
+
+  @override
+  String get healthNoDataYet => 'Még nincs adat';
+
+  @override
+  String healthTarget(String value) {
+    return 'Cél: $value';
+  }
+
+  @override
+  String get healthNoTarget => 'Nincs cél';
+
+  @override
+  String healthShareOfTarget(String percent, String target) {
+    return '$percent (cél: $target)';
+  }
+
+  @override
+  String get healthBmi => 'BMI';
+
+  @override
+  String healthBmiValue(String value) {
+    return 'BMI $value';
+  }
+
+  @override
+  String get healthToday => 'Ma';
+
+  @override
+  String get healthYesterday => 'Tegnap';
+
+  @override
+  String healthCountToday(String count) {
+    return 'Ma: $count';
+  }
+
+  @override
+  String get healthLastFast => 'Legutóbbi böjt';
+
+  @override
+  String get healthNotFasting => 'Nincs böjt';
+
+  @override
+  String get healthRangeWeek => '7 nap';
+
+  @override
+  String get healthRangeMonth => '30 nap';
+
+  @override
+  String get healthRangeQuarter => '90 nap';
+
+  @override
+  String get healthRangeYear => 'Év';
+
+  @override
+  String get healthRangeAll => 'Mind';
+
+  @override
+  String healthAveragePerDay(String period) {
+    return 'Napi átlag, $period';
+  }
+
+  @override
+  String healthAverageOver(String period) {
+    return 'Átlag, $period';
+  }
+
+  @override
+  String healthLatest(String day) {
+    return 'Legutóbbi, $day';
+  }
+
+  @override
+  String get healthBestDay => 'Legjobb nap';
+
+  @override
+  String get healthBestWeek => 'Legjobb hét';
+
+  @override
+  String get healthBestMonth => 'Legjobb hónap';
+
+  @override
+  String get healthLongestNight => 'Leghosszabb éjszaka';
+
+  @override
+  String get healthLowest => 'Legalacsonyabb';
+
+  @override
+  String get healthHighest => 'Legmagasabb';
+
+  @override
+  String get healthDaysOnTarget => 'Célt elérő napok';
+
+  @override
+  String healthDaysOnTargetValue(String count, String total) {
+    return '$count / $total';
+  }
+
+  @override
+  String get healthWeightChange => 'Változás';
+
+  @override
+  String get healthBodyFat => 'Testzsír';
+
+  @override
+  String get healthDays => 'Napok';
+
+  @override
+  String get healthNights => 'Éjszakák';
+
+  @override
+  String get healthEntries => 'Bejegyzések';
+
+  @override
+  String get healthFasts => 'Böjtök';
+
+  @override
+  String healthMoreSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count további forrás',
+      one: '$count további forrás',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSourceManual => 'Az Endurainben megadva';
+
+  @override
+  String healthSourceVia(String origin, String app) {
+    return '$origin, $app alkalmazáson keresztül';
+  }
+
+  @override
+  String get healthSourceUnnamed => 'Névtelen forrás';
+
+  @override
+  String get healthWeeklyAverages => 'Minden pont egy hét átlagos napja.';
+
+  @override
+  String get healthMonthlyAverages => 'Minden pont egy hónap átlagos napja.';
+
+  @override
+  String healthLimitedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'A kiszolgálója az utolsó $count nap egészségadatait jeleníti meg.',
+      one: 'A kiszolgálója az utolsó $count nap egészségadatait jeleníti meg.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthChartSummary(
+    String metric,
+    String period,
+    String average,
+    String lowest,
+    String highest,
+  ) {
+    return '$metric, $period. Átlag: $average, legalacsonyabb: $lowest, legmagasabb: $highest.';
+  }
+
+  @override
+  String healthTrendSummary(String metric) {
+    return '$metric, legutóbbi tendencia';
+  }
+
+  @override
+  String get healthNoRecords => 'Nincs bejegyzés ebben az időszakban';
+
+  @override
+  String get healthGuestTitle => 'Az egészségadatai egy helyen';
+
+  @override
+  String get healthGuestMessage =>
+      'Jelentkezzen be egy Endurain-kiszolgálóra, hogy lássa az alvását, a testsúlyát, a lépéseit és még sok mást.';
+
+  @override
+  String get healthServerTooOldTitle => 'Frissítse a kiszolgálóját';
+
+  @override
+  String healthServerTooOldMessage(String version) {
+    return 'Az egészségadatai itt jelennek meg, amint a kiszolgálója frissült. Jelenleg Endurain $version fut rajta.';
+  }
+
+  @override
+  String get healthEmptyTitle => 'Még nincsenek egészségadatok';
+
+  @override
+  String get healthLoadFailedTitle =>
+      'Az egészségadatait nem sikerült betölteni';
+
+  @override
+  String get healthRefreshFailed =>
+      'A frissítés nem sikerült. Ezek korábbi értékek.';
+
+  @override
+  String healthAsleepBetween(String start, String end) {
+    return 'Alvás: $start–$end';
+  }
+
+  @override
+  String get healthAsleep => 'Alvás';
+
+  @override
+  String healthSleepScore(String score) {
+    return 'Pontszám: $score';
+  }
+
+  @override
+  String healthSleepScoreByEndurain(String score) {
+    return 'Pontszám: $score, az Endurain számítása';
+  }
+
+  @override
+  String get healthStageAwake => 'Ébren';
+
+  @override
+  String get healthStageRem => 'REM';
+
+  @override
+  String get healthStageLight => 'Könnyű';
+
+  @override
+  String get healthStageDeep => 'Mély';
+
+  @override
+  String healthAwakeTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alkalom',
+      one: '$count alkalom',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthStageChart(String start, String end) {
+    return 'Alvási fázisok, $start–$end';
+  }
+
+  @override
+  String get healthDuringTheNight => 'Az éjszaka folyamán';
+
+  @override
+  String get healthHeartRate => 'Pulzusszám';
+
+  @override
+  String get healthBloodOxygen => 'Véroxigén';
+
+  @override
+  String get healthBreathing => 'Légzés';
+
+  @override
+  String get healthHrvRmssd => 'HRV (rMSSD)';
+
+  @override
+  String get healthHrvSdnn => 'HRV (SDNN)';
+
+  @override
+  String healthLowToHigh(String low, String high) {
+    return '$low – $high';
+  }
+
+  @override
+  String healthLowestValue(String value) {
+    return 'Legalacsonyabb: $value';
+  }
+
+  @override
+  String get healthHrvBalanced => 'Kiegyensúlyozott';
+
+  @override
+  String get healthHrvUnbalanced => 'Kiegyensúlyozatlan';
+
+  @override
+  String get healthHrvLow => 'Alacsony';
+
+  @override
+  String get healthHrvPoor => 'Gyenge';
+
+  @override
+  String get healthFastInProgress => 'Folyamatban lévő böjt';
+
+  @override
+  String healthFastStarted(String time) {
+    return 'Kezdete: $time';
+  }
+
+  @override
+  String healthFastReachesTarget(String time) {
+    return 'A célt eléri: $time';
+  }
+
+  @override
+  String get healthFastTargetReached => 'Cél elérve';
+
+  @override
+  String get healthFastTotal => 'Böjtök';
+
+  @override
+  String get healthFastStreak => 'Jelenlegi sorozat';
+
+  @override
+  String get healthFastLongestStreak => 'Leghosszabb sorozat';
+
+  @override
+  String get healthFastAverage => 'Átlagos időtartam';
+
+  @override
+  String get healthFastTime => 'Teljes idő';
+
+  @override
+  String get healthFastCompletion => 'Befejezett';
+
+  @override
+  String healthDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nap',
+      one: '$count nap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthFastOneMealADay => 'Napi egy étkezés';
+
+  @override
+  String get healthFastCustom => 'Egyéni';
+
+  @override
+  String get healthFastStatusInProgress => 'Folyamatban';
+
+  @override
+  String get healthFastStatusCompleted => 'Befejezve';
+
+  @override
+  String get healthFastStatusBroken => 'Megszakítva';
+
+  @override
+  String get healthFastStatusCancelled => 'Törölve';
+
+  @override
+  String get healthFastsEmpty => 'Még nincsenek böjtök';
+
+  @override
+  String healthBristolType(String type) {
+    return 'Bristol-típus: $type';
+  }
+
+  @override
+  String get healthStoolBrown => 'Barna';
+
+  @override
+  String get healthStoolDarkBrown => 'Sötétbarna';
+
+  @override
+  String get healthStoolLightBrown => 'Világosbarna';
+
+  @override
+  String get healthStoolYellow => 'Sárga';
+
+  @override
+  String get healthStoolGreen => 'Zöld';
+
+  @override
+  String get healthStoolBlack => 'Fekete';
+
+  @override
+  String get healthStoolRed => 'Piros';
+
+  @override
+  String get healthStoolWhite => 'Fehér';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return 'Eddig $value';
+  }
+
+  @override
+  String get healthAddComposition => 'Testösszetétel hozzáadása';
+
+  @override
+  String get healthAddStages => 'Alvási fázisok hozzáadása';
+
+  @override
+  String get healthEnterTotal => 'Összmennyiség megadása';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label ($unit)';
+  }
+
+  @override
+  String get healthTimeInFuture => 'Ez az időpont a jövőben van.';
+
+  @override
+  String get healthWaterTotal => 'Napi összmennyiség';
+
+  @override
+  String get healthFastLength => 'Időtartam';
+
+  @override
+  String get healthOrderUnsavedTitle => 'Elveti az új sorrendet?';
+
+  @override
+  String get healthOrderUnsavedMessage => 'Még nem mentette.';
+
+  @override
+  String get healthLogTitle => 'Mit szeretne rögzíteni?';
+
+  @override
+  String get healthLogEntry => 'Bejegyzés hozzáadása';
+
+  @override
+  String healthLogMetric(String metric) {
+    return 'Rögzítés: $metric';
+  }
+
+  @override
+  String get healthEditEntry => 'Bejegyzés szerkesztése';
+
+  @override
+  String get healthDeleteEntry => 'Bejegyzés törlése';
+
+  @override
+  String get healthDeleteTitle => 'Törli ezt a bejegyzést?';
+
+  @override
+  String get healthDeleteMessage =>
+      'Törlődik a kiszolgálójáról. Ez nem vonható vissza.';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return 'Törlődik a kiszolgálójáról, de a következő forrásból nem: $source. Ez nem vonható vissza.';
+  }
+
+  @override
+  String get healthDelete => 'Törlés';
+
+  @override
+  String get healthDay => 'Nap';
+
+  @override
+  String get healthWokeUpOn => 'Ébredés napja';
+
+  @override
+  String get healthEmptyMessage =>
+      'Adja hozzá az első bejegyzését, vagy importálja, ami már megvan a telefonján.';
+
+  @override
+  String healthSaveValue(String value) {
+    return '$value mentése';
+  }
+
+  @override
+  String get healthFieldRequired => 'Adjon meg egy értéket.';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return 'Adjon meg egy értéket ebben a tartományban: $lowest–$highest.';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return 'Saját bejegyzésként kerül mentésre. Az Endurain ezután ezt használja a következő forrás helyett: $source. Kivéve, ha a források sorrendjében ez áll az első helyen: $source.';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return 'Eddig $value, forrás: $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => 'Testvíz';
+
+  @override
+  String get healthMuscleMass => 'Izomtömeg';
+
+  @override
+  String get healthBoneMass => 'Csonttömeg';
+
+  @override
+  String get healthFellAsleep => 'Elalvás';
+
+  @override
+  String get healthWokeUp => 'Ébredés';
+
+  @override
+  String get healthTimeAsleep => 'Alvásidő';
+
+  @override
+  String get healthHours => 'Óra';
+
+  @override
+  String get healthMinutes => 'Perc';
+
+  @override
+  String get healthSleepTooLong => 'Ez hosszabb, mint az éjszaka.';
+
+  @override
+  String get healthStagesTooLong =>
+      'A mély, a könnyű és a REM-alvás együtt több, mint az alvásidő.';
+
+  @override
+  String get healthNotSet => 'Nincs megadva';
+
+  @override
+  String get healthDateTime => 'Dátum és idő';
+
+  @override
+  String get healthStoolType => 'Bristol-féle széklettípus';
+
+  @override
+  String get healthBristol1 => '1. Különálló kemény rögök';
+
+  @override
+  String get healthBristol2 => '2. Rögös, kolbász alakú';
+
+  @override
+  String get healthBristol3 => '3. Repedezett, kolbász alakú';
+
+  @override
+  String get healthBristol4 => '4. Sima, puha, kolbász alakú';
+
+  @override
+  String get healthBristol5 => '5. Puha darabok éles szélekkel';
+
+  @override
+  String get healthBristol6 => '6. Pépes, rongyos szélű';
+
+  @override
+  String get healthBristol7 => '7. Folyékony';
+
+  @override
+  String get healthStoolColor => 'Szín';
+
+  @override
+  String get healthNotes => 'Jegyzetek';
+
+  @override
+  String get healthStartFast => 'Böjt indítása';
+
+  @override
+  String get healthEditFast => 'Böjt szerkesztése';
+
+  @override
+  String get healthFastType => 'Böjt típusa';
+
+  @override
+  String get healthFastStart => 'Kezdet';
+
+  @override
+  String get healthFastEnd => 'Vég';
+
+  @override
+  String get healthFastResult => 'Eredmény';
+
+  @override
+  String get healthFastEndBeforeStart => 'A végnek a kezdet után kell lennie.';
+
+  @override
+  String get healthCompleteFast => 'Böjt befejezése';
+
+  @override
+  String get healthBreakFast => 'Korai befejezés';
+
+  @override
+  String get healthBreakFastTitle => 'Idő előtt befejezi ezt a böjtöt?';
+
+  @override
+  String get healthBreakFastMessage =>
+      'Most véget ér, és megszakítottként kerül mentésre.';
+
+  @override
+  String get healthCancelFast => 'Böjt elvetése';
+
+  @override
+  String get healthCancelFastTitle => 'Elveti ezt a böjtöt?';
+
+  @override
+  String get healthCancelFastMessage =>
+      'Most véget ér, és töröltként kerül mentésre.';
+
+  @override
+  String get healthKeepFasting => 'Böjtölés folytatása';
+
+  @override
+  String get healthSetTarget => 'Cél beállítása';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return 'Cél: $metric';
+  }
+
+  @override
+  String get healthTargetPerDay => 'Naponta';
+
+  @override
+  String get healthTargetHint => 'Hagyja üresen, ha nem szeretne célt.';
+
+  @override
+  String get healthUsed => 'Használt';
+
+  @override
+  String get healthDaySourcesNote =>
+      'Az Endurain a sorrendjében az első olyan forrást használja, amelynek van értéke.';
+
+  @override
+  String get healthChangeOrder => 'Források sorrendjének módosítása';
+
+  @override
+  String get healthSources => 'Források';
+
+  @override
+  String get healthSourcesSubtitle =>
+      'Honnan származnak az adatai, és melyik az elsődleges';
+
+  @override
+  String get healthSourcesOrderNote =>
+      'Ha egy naphoz több érték tartozik, a lista első olyan forrása számít, amelynek van értéke. Ez a korábbi napokra is érvényes.';
+
+  @override
+  String get healthSaveOrder => 'Sorrend mentése';
+
+  @override
+  String get healthOrderSaved => 'Sorrend mentve.';
+
+  @override
+  String get healthYourSources => 'Az Ön forrásai';
+
+  @override
+  String healthSourceSince(String date) {
+    return 'Első megjelenés: $date';
+  }
+
+  @override
+  String get healthRenameSource => 'Forrás átnevezése';
+
+  @override
+  String get healthSourceName => 'Név';
+
+  @override
+  String get healthSourceNameHint =>
+      'Hagyja üresen az alkalmazás saját nevének használatához.';
+
+  @override
   String get sensorsTitle => 'Érzékelők';
 
   @override
@@ -1785,19 +2512,75 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String unitKilogram(String value) {
+    return '$value kg';
+  }
+
+  @override
+  String unitPound(String value) {
+    return '$value lb';
+  }
+
+  @override
+  String unitMilliliter(String value) {
+    return '$value ml';
+  }
+
+  @override
+  String unitFluidOunce(String value) {
+    return '$value fl oz';
+  }
+
+  @override
+  String unitMilliseconds(String value) {
+    return '$value ms';
+  }
+
+  @override
+  String unitDegreeCelsius(String value) {
+    return '$value °C';
+  }
+
+  @override
+  String unitDegreeFahrenheit(String value) {
+    return '$value °F';
+  }
+
+  @override
+  String unitPerMinute(String value) {
+    return '$value/min';
+  }
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '$hours ó $minutes p';
+  }
+
+  @override
+  String durationHours(String hours) {
+    return '$hours ó';
+  }
+
+  @override
+  String durationMinutes(String minutes) {
+    return '$minutes p';
+  }
+
+  @override
   String get unitsTitle => 'Mértékegységek';
 
   @override
-  String get unitsSubtitle => 'Távolság, sebesség és szintemelkedés egységei';
+  String get unitsSubtitle =>
+      'Távolság, sebesség, szintemelkedés és testsúly egységei';
 
   @override
   String get unitsSystemDefault => 'Az eszköz régiója szerint';
 
   @override
-  String get unitsMetric => 'Metrikus (km)';
+  String get unitsMetric => 'Metrikus (km, kg)';
 
   @override
-  String get unitsImperial => 'Angolszász (mi)';
+  String get unitsImperial => 'Angolszász (mi, lb)';
 
   @override
   String get errorInsecureRedirectRejected =>
@@ -1979,4 +2762,247 @@ class AppLocalizationsHu extends AppLocalizations {
   ) {
     return '$lap. kör. Idő $duration. Távolság $distance. $lapMetric.';
   }
+
+  @override
+  String get errorHealthDataAppIdentityRequired =>
+      'Az egészségadatai importálásához jelentkezzen be újra.';
+
+  @override
+  String get errorHealthDataImportFailed =>
+      'Az egészségadatait nem sikerült importálni. Próbálja újra.';
+
+  @override
+  String get errorHealthDataRefused =>
+      'A kiszolgáló nem fogadta el ezt az értéket.';
+
+  @override
+  String get errorHealthDataSourceLimit =>
+      'A fiókjában már annyi alkalmazásból vannak egészségadatok, amennyit a kiszolgáló legfeljebb elfogad. Új alkalmazás adatai nem importálhatók.';
+
+  @override
+  String get healthDataTitle => 'Napi egészségadatok';
+
+  @override
+  String get healthDataSettingsSubtitle =>
+      'Lépések, alvás, testsúly és víz importálása';
+
+  @override
+  String healthDataSetupIntro(String store) {
+    return 'Válassza ki, mit olvashat az Endurain innen: $store, és mit küldhet el a kiszolgálójára. Semmi sem kerül elküldésre, amíg el nem indít egy importálást, vagy be nem kapcsolja az automatikus importálást.';
+  }
+
+  @override
+  String get healthDataTotalPerDay => 'Napi összesen';
+
+  @override
+  String get healthDataSleepAndRecovery => 'Alvás és regeneráció';
+
+  @override
+  String get healthDataSleepDescription =>
+      'Fázisok, pulzusszám, nyugalmi pulzus, HRV, véroxigén, légzés és bőrhőmérséklet az éjszaka során';
+
+  @override
+  String get healthDataWeightDescription => 'Testzsírral együtt, ha van mérés';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Testzsírral és testvízzel együtt, ha van mérés';
+
+  @override
+  String get healthDataHowFarBack => 'Meddig visszamenőleg';
+
+  @override
+  String get healthDataRange90Days => 'Utolsó 90 nap';
+
+  @override
+  String healthDataSentTo(String server, String store) {
+    return 'Az adatok ide kerülnek: $server. Az Endurain itt soha nem módosítja a(z) $store adatait.';
+  }
+
+  @override
+  String get healthDataContinue => 'Tovább';
+
+  @override
+  String get healthDataAutoSubtitle =>
+      'Az alkalmazás megnyitásakor és, ha engedélyezett, a háttérben';
+
+  @override
+  String get healthDataWhatToImport => 'Importálandó adatok';
+
+  @override
+  String get healthDataNothingSelected => 'Nincs semmi kijelölve';
+
+  @override
+  String healthDataCountStepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nap lépésadattal',
+      one: 'Nap lépésadattal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Éjszaka alvásadattal',
+      one: 'Éjszaka alvásadattal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Testsúlymérés',
+      one: 'Testsúlymérés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWaterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nap vízadattal',
+      one: 'Nap vízadattal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDataNotImported => 'Még nincs importálva';
+
+  @override
+  String healthDataStepsValue(int steps, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$formatted lépés',
+      one: '$formatted lépés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataSleepValue(String duration) {
+    return '$duration alvás';
+  }
+
+  @override
+  String healthDataWaterValue(String volume) {
+    return '$volume víz';
+  }
+
+  @override
+  String get healthDataImport => 'Importálás';
+
+  @override
+  String healthDataImportFrom(String store) {
+    return 'Importálás innen: $store';
+  }
+
+  @override
+  String healthDataImportDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nap importálása',
+      one: '$count nap importálása',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataImporting(int done, int total) {
+    return 'Importálás: $done/$total nap';
+  }
+
+  @override
+  String get healthDataStop => 'Leállítás';
+
+  @override
+  String get healthDataStopping => 'Leállítás folyamatban…';
+
+  @override
+  String get healthDataUpToDate => 'Naprakész';
+
+  @override
+  String healthDataLastImport(String dateTime) {
+    return 'Legutóbbi importálás: $dateTime';
+  }
+
+  @override
+  String get healthDataNotFinished =>
+      'A legutóbbi importálás nem fejeződött be';
+
+  @override
+  String get healthDataNoneFound =>
+      'Ezekre a napokra nem található egészségadat.';
+
+  @override
+  String get healthDataAccessMayBeOffIos =>
+      'Lehet, hogy az Endurain hozzáférése ki van kapcsolva. Az iOS ezt nem árulja el az alkalmazásoknak.';
+
+  @override
+  String get healthDataHowToChangeIos =>
+      'Nyissa meg az Egészség alkalmazást, koppintson a profilképére, majd az Alkalmazások és szolgáltatások elemre, és válassza az Enduraint. Kapcsolja be az importálni kívánt adatokat.';
+
+  @override
+  String healthDataNotAllowed(String kinds) {
+    return 'Nincs engedélyezve a Health Connectben: $kinds';
+  }
+
+  @override
+  String get healthDataHistoryLimitAndroid =>
+      'A Health Connect csak akkor osztja meg a régebbi napokat, ha engedélyezi a „Hozzáférés a korábbi adatokhoz” lehetőséget.';
+
+  @override
+  String get healthDataHistoryLimitIos =>
+      'A régebbi napok nem jelennek meg, mert az Endurain csak a legutóbbi Egészség-előzményeit olvashatja. Az importálásukhoz nyissa meg az Egészség alkalmazást, koppintson a profilképére, majd az Alkalmazások és szolgáltatások elemre, válassza az Enduraint, és engedélyezze számára a teljes előzmények olvasását.';
+
+  @override
+  String healthDataServerLimit(String date) {
+    return 'A kiszolgálója $date napjától fogad egészségadatokat.';
+  }
+
+  @override
+  String healthDataReadSoFar(String date) {
+    return 'Napok $date óta. Az importálás a teljes időszakra kiterjed.';
+  }
+
+  @override
+  String get healthDataImportedEmpty => 'Még semmi sincs importálva.';
+
+  @override
+  String get healthDataInstallDescription =>
+      'Az egészségadatok importálásához a Health Connect szükséges. A folytatáshoz telepítse vagy frissítse.';
+
+  @override
+  String get healthDataSignInTitle => 'Az importáláshoz jelentkezzen be újra';
+
+  @override
+  String get healthDataSignInMessage =>
+      'A kiszolgálójának tudnia kell, melyik alkalmazás küldi ezeket az adatokat. Ön még azelőtt jelentkezett be, hogy az Endurain ezt közölte volna vele.';
+
+  @override
+  String get healthDataSignInKeepsData =>
+      'A felvételei és a beállításai ezen a telefonon maradnak.';
+
+  @override
+  String get healthDataSignInButton => 'Bejelentkezés újra';
+
+  @override
+  String healthDataFromTo(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get healthDataSkinTemperatureChange => 'Bőrhőmérséklet-változás';
 }

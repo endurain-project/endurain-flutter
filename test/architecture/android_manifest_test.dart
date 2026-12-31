@@ -61,6 +61,17 @@ void main() {
       'android.permission.health.READ_DISTANCE',
       'android.permission.health.READ_HEART_RATE',
       'android.permission.health.READ_EXERCISE_ROUTES',
+      'android.permission.health.READ_STEPS',
+      'android.permission.health.READ_SLEEP',
+      'android.permission.health.READ_WEIGHT',
+      'android.permission.health.READ_BODY_FAT',
+      'android.permission.health.READ_BODY_WATER_MASS',
+      'android.permission.health.READ_HYDRATION',
+      'android.permission.health.READ_RESTING_HEART_RATE',
+      'android.permission.health.READ_HEART_RATE_VARIABILITY',
+      'android.permission.health.READ_OXYGEN_SATURATION',
+      'android.permission.health.READ_RESPIRATORY_RATE',
+      'android.permission.health.READ_SKIN_TEMPERATURE',
       'android.permission.health.READ_HEALTH_DATA_HISTORY',
       'android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND',
       'android.permission.health.WRITE_EXERCISE',
@@ -116,9 +127,9 @@ void main() {
   });
 
   test('iOS asks for location only while in use', () {
-    // geolocator asks for Always whenever an Always usage string is declared.
     // The recorder's background activity session keeps a recording going
-    // with the screen locked under When In Use, so Always is never needed.
+    // with the screen locked under When In Use, so the app never asks for
+    // Always and must not declare a usage string for it.
     final plist = File('ios/Runner/Info.plist').readAsStringSync();
 
     expect(plist, contains('<key>NSLocationWhenInUseUsageDescription</key>'));

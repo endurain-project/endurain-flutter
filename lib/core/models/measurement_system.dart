@@ -4,13 +4,14 @@ import 'dart:ui';
 ///
 /// Stored as a user preference and resolved once per screen, then handed to
 /// `ActivityStatsFormatter`. Recorded data itself is always persisted in SI
-/// base units (metres, metres per second); this only affects presentation, so
-/// switching systems never rewrites stored activities or activity files.
+/// base units (metres, metres per second), and health data travels in metric
+/// units; this only affects presentation, so switching systems never rewrites
+/// stored activities, activity files or health records.
 enum MeasurementSystem {
-  /// Metres, kilometres, km/h, min/km.
+  /// Metres, kilometres, km/h, min/km, kilograms, millilitres, °C.
   metric,
 
-  /// Feet, miles, mph, min/mi.
+  /// Feet, miles, mph, min/mi, pounds, US fluid ounces, °F.
   imperial;
 
   static MeasurementSystem? fromJson(Object? value) {
@@ -55,7 +56,7 @@ enum MeasurementSystem {
   };
 }
 
-/// Unit conversion factors between SI base units and imperial units.
+/// Unit conversion factors between metric units and imperial units.
 ///
 /// Kept as exact international definitions so a round-trip through the
 /// formatter never drifts.
@@ -77,4 +78,27 @@ class UnitConversions {
 
   static double metersToKilometers(double meters) =>
       meters / metersPerKilometer;
+
+  /// 1 international avoirdupois pound is exactly 0.45359237 kg.
+  static const double kilogramsPerPound = 0.45359237;
+
+  /// 1 US fluid ounce is exactly 29.5735295625 ml.
+  static const double millilitersPerFluidOunce = 29.5735295625;
+
+  static double kilogramsToPounds(double kilograms) =>
+      kilograms / kilogramsPerPound;
+
+  static double poundsToKilograms(double pounds) => pounds * kilogramsPerPound;
+
+  static double millilitersToFluidOunces(double milliliters) =>
+      milliliters / millilitersPerFluidOunce;
+
+  static double fluidOuncesToMilliliters(double fluidOunces) =>
+      fluidOunces * millilitersPerFluidOunce;
+
+  static double celsiusToFahrenheit(double celsius) => celsius * 9 / 5 + 32;
+
+  /// A difference of temperatures, which has no offset.
+  static double celsiusDifferenceToFahrenheit(double celsius) =>
+      celsius * 9 / 5;
 }

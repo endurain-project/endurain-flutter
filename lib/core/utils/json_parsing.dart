@@ -6,6 +6,8 @@
 /// DateTime values are always normalised to UTC.
 library;
 
+import 'package:endurain/core/models/calendar_day.dart';
+
 /// Extension that exposes a concise UTC ISO-8601 serialization for [DateTime].
 extension DateTimeUtcIso on DateTime {
   /// Returns the UTC ISO-8601 representation of this instant.
@@ -67,6 +69,36 @@ DateTime jsonRequiredDateTime(Object? value, String field) {
   final parsed = jsonDateTime(value);
   if (parsed != null) {
     return parsed;
+  }
+  throw FormatException('Invalid required field: $field');
+}
+
+/// Returns [value] as an integer, throwing [FormatException] when it is not a
+/// number; [field] names the offending field in the message.
+int jsonRequiredInt(Object? value, String field) =>
+    jsonInt(value) ?? (throw FormatException('Invalid required field: $field'));
+
+/// Returns [value] as a finite double, throwing [FormatException] otherwise;
+/// [field] names the offending field in the message.
+double jsonRequiredDouble(Object? value, String field) =>
+    jsonDouble(value) ??
+    (throw FormatException('Invalid required field: $field'));
+
+/// Returns [value] (`yyyy-mm-dd`) as a day, throwing [FormatException]
+/// otherwise; [field] names the offending field in the message.
+CalendarDay jsonRequiredDay(Object? value, String field) =>
+    CalendarDay.tryParse(value) ??
+    (throw FormatException('Invalid required field: $field'));
+
+/// Returns [value] when it is a JSON object, otherwise `null`.
+Map<String, dynamic>? jsonObject(Object? value) =>
+    value is Map<String, dynamic> ? value : null;
+
+/// Returns [value] as a list of JSON objects, throwing [FormatException] when
+/// it is anything else; [field] names the offending field in the message.
+List<Map<String, dynamic>> jsonObjects(Object? value, String field) {
+  if (value is List && value.every((item) => item is Map<String, dynamic>)) {
+    return value.cast<Map<String, dynamic>>();
   }
   throw FormatException('Invalid required field: $field');
 }

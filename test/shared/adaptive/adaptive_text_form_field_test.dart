@@ -42,6 +42,30 @@ void main() {
     expect(fieldRect.right, buttonRect.right);
   });
 
+  for (final isApple in [false, true]) {
+    testWidgets('the label is the name of the field, '
+        '${isApple ? 'cupertino' : 'material'}', (tester) async {
+      PlatformUtils.debugIsApplePlatformOverride = isApple;
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: AdaptiveTextFormField(label: 'Weight')),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        tester.getSemantics(find.byType(EditableText)),
+        isSemantics(label: 'Weight', isTextField: true),
+      );
+      expect(
+        find.semantics.byLabel(RegExp('weight', caseSensitive: false)),
+        findsOne,
+      );
+      semantics.dispose();
+    });
+  }
+
   testWidgets('renders Material TextFormField with mapped decoration', (
     tester,
   ) async {

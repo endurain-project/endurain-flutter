@@ -188,6 +188,30 @@
   "@errorHealthReadFailed": {
     "description": "Erro de leitura de dados de saúde - Usado em: error_localizations.dart"
   },
+  "errorHealthRecordsLoadFailed": "Não foi possível carregar os seus dados de saúde. Tente novamente.",
+  "@errorHealthRecordsLoadFailed": {
+    "description": "Error when the user's health records on the server could not be read - Used in: error_localizations.dart"
+  },
+  "errorHealthRecordsSaveFailed": "Não foi possível guardar a alteração. Tente novamente.",
+  "@errorHealthRecordsSaveFailed": {
+    "description": "Error when a change to the user's health records on the server was refused - Used in: error_localizations.dart"
+  },
+  "errorHealthEntryChanged": "Isto foi alterado noutro local entretanto. Verifique e guarde novamente.",
+  "@errorHealthEntryChanged": {
+    "description": "Error when another device changed an entry, a target or the order of the sources first - Used in: error_localizations.dart"
+  },
+  "errorHealthEntryExists": "Já tem um registo seu para este dia. Guarde novamente para o alterar.",
+  "@errorHealthEntryExists": {
+    "description": "Error when the user adds a second entry of their own to a day - Used in: error_localizations.dart"
+  },
+  "errorHealthEntryInvalid": "O servidor não aceitou estes valores. Verifique-os e tente novamente.",
+  "@errorHealthEntryInvalid": {
+    "description": "Error when the server refuses the values of a health entry - Used in: error_localizations.dart"
+  },
+  "errorHealthFastOverlaps": "Este jejum sobrepõe-se a outro, ou há outro jejum ainda a decorrer.",
+  "@errorHealthFastOverlaps": {
+    "description": "Error when a fast cannot be saved because of another one - Used in: error_localizations.dart"
+  },
   "errorHealthSaveFailed": "Não foi possível guardar o treino na saúde",
   "@errorHealthSaveFailed": {
     "description": "Health save error - Used in: error_localizations.dart"
@@ -1964,6 +1988,1010 @@
   "@healthSyncRestore": {
     "description": "Volta a disponibilizar um treino apagado para importação - Usado em: health_sync_screen.dart"
   },
+  "@sectionHealthRecords": "=== SEPARADOR SAÚDE (features/health_records/) ===",
+  "healthTab": "Saúde",
+  "@healthTab": {
+    "description": "Name of the Health tab and its title - Used in: app_bottom_nav.dart, health_records_screen.dart"
+  },
+  "healthGroupRecovery": "Recuperação",
+  "@healthGroupRecovery": {
+    "description": "Heading of the sleep, heart rate and HRV cards - Used in: health_overview_cards.dart"
+  },
+  "healthGroupBody": "Corpo",
+  "@healthGroupBody": {
+    "description": "Heading of the weight card - Used in: health_overview_cards.dart"
+  },
+  "healthGroupHabits": "Hábitos diários",
+  "@healthGroupHabits": {
+    "description": "Heading of the steps, water, fasting and bowel movement cards - Used in: health_overview_cards.dart"
+  },
+  "healthMetricSleep": "Sono",
+  "@healthMetricSleep": {
+    "description": "Name of the sleep metric - Used in: health_data_label.dart, health_metric_label.dart"
+  },
+  "healthMetricRestingHeartRate": "Frequência cardíaca em repouso",
+  "@healthMetricRestingHeartRate": {
+    "description": "Name of the resting heart rate metric - Used in: health_data_day_screen.dart, health_metric_label.dart, health_night_measurements.dart, sleep_sheet.dart"
+  },
+  "healthMetricOvernightHrv": "VFC noturna",
+  "@healthMetricOvernightHrv": {
+    "description": "Name of the overnight heart rate variability metric - Used in: health_metric_label.dart"
+  },
+  "healthMetricSkinTemperature": "Temperatura da pele",
+  "@healthMetricSkinTemperature": {
+    "description": "Name of the skin temperature measured during sleep - Used in: health_data_day_screen.dart, health_night_measurements.dart, health_overview_cards.dart"
+  },
+  "healthMetricWeight": "Peso",
+  "@healthMetricWeight": {
+    "description": "Name of the body weight metric - Used in: health_data_label.dart, health_metric_label.dart, health_values_sheet.dart"
+  },
+  "healthMetricSteps": "Passos",
+  "@healthMetricSteps": {
+    "description": "Name of the steps metric - Used in: health_data_label.dart, health_metric_label.dart, health_values_sheet.dart"
+  },
+  "healthMetricWater": "Água",
+  "@healthMetricWater": {
+    "description": "Name of the water intake metric - Used in: health_data_label.dart, health_metric_label.dart"
+  },
+  "healthMetricFasting": "Jejum",
+  "@healthMetricFasting": {
+    "description": "Name of the fasting metric - Used in: fasting_screen.dart, health_metric_label.dart"
+  },
+  "healthMetricBowelMovements": "Evacuações",
+  "@healthMetricBowelMovements": {
+    "description": "Name of the bowel movements metric - Used in: bowel_movements_screen.dart, health_metric_label.dart"
+  },
+  "healthFromBaseline": "Face ao seu valor habitual",
+  "@healthFromBaseline": {
+    "description": "Under a skin temperature given as the difference from what is usual for the person - Used in: health_night_measurements.dart, health_overview_cards.dart"
+  },
+  "healthNoDataToday": "Sem dados hoje",
+  "@healthNoDataToday": {
+    "description": "On the card of a metric without a value today - Used in: health_overview_cards.dart"
+  },
+  "healthNoDataYet": "Ainda sem dados",
+  "@healthNoDataYet": {
+    "description": "On the card of a metric that never had a value - Used in: health_overview_cards.dart"
+  },
+  "healthTarget": "Objetivo: {value}",
+  "@healthTarget": {
+    "description": "The user's target for a metric; value has its unit - Used in: health_chart_card.dart, health_overview_cards.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthNoTarget": "Sem objetivo",
+  "@healthNoTarget": {
+    "description": "On the card of a metric the user set no target for - Used in: health_overview_cards.dart"
+  },
+  "healthShareOfTarget": "{percent} de {target}",
+  "@healthShareOfTarget": {
+    "description": "How much of the target is reached, such as \"78% of 8,000\" - Used in: fasting_active_card.dart, health_overview_cards.dart",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "healthBmi": "IMC",
+  "@healthBmi": {
+    "description": "Body mass index, the label above or below its value - Used in: health_metric_stats.dart"
+  },
+  "healthBmiValue": "IMC {value}",
+  "@healthBmiValue": {
+    "description": "Body mass index with its value - Used in: health_overview_cards.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthToday": "Hoje",
+  "@healthToday": {
+    "description": "The current day, in place of its date - Used in: health_day_labels.dart"
+  },
+  "healthYesterday": "Ontem",
+  "@healthYesterday": {
+    "description": "The day before, in place of its date - Used in: health_day_labels.dart"
+  },
+  "healthCountToday": "{count} hoje",
+  "@healthCountToday": {
+    "description": "How many bowel movements were logged today - Used in: health_overview_cards.dart",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "healthLastFast": "Último jejum",
+  "@healthLastFast": {
+    "description": "Under the length of the latest fast that ended - Used in: health_overview_cards.dart"
+  },
+  "healthNotFasting": "Sem jejum",
+  "@healthNotFasting": {
+    "description": "On the fasting card of a user who never fasted - Used in: health_overview_cards.dart"
+  },
+  "healthRangeWeek": "7 dias",
+  "@healthRangeWeek": {
+    "description": "Range of a chart; keep it short, five share a row - Used in: health_range_picker.dart"
+  },
+  "healthRangeMonth": "30 dias",
+  "@healthRangeMonth": {
+    "description": "Range of a chart; keep it short, five share a row - Used in: health_range_picker.dart"
+  },
+  "healthRangeQuarter": "90 dias",
+  "@healthRangeQuarter": {
+    "description": "Range of a chart; keep it short, five share a row - Used in: health_range_picker.dart"
+  },
+  "healthRangeYear": "Ano",
+  "@healthRangeYear": {
+    "description": "Range of a chart, the last 365 days; keep it short, five share a row - Used in: health_range_picker.dart"
+  },
+  "healthRangeAll": "Tudo",
+  "@healthRangeAll": {
+    "description": "Range of a chart, everything there is; keep it short, five share a row - Used in: health_range_picker.dart"
+  },
+  "healthAveragePerDay": "Média por dia, {period}",
+  "@healthAveragePerDay": {
+    "description": "Above the average of a daily total, such as steps; period is a range of dates - Used in: health_chart_card.dart",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "healthAverageOver": "Média, {period}",
+  "@healthAverageOver": {
+    "description": "Above the average of a measurement, such as resting heart rate; period is a range of dates - Used in: health_chart_card.dart",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "healthLatest": "Mais recente, {day}",
+  "@healthLatest": {
+    "description": "Above the latest weight; day is a date, today or yesterday - Used in: health_chart_card.dart",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "healthBestDay": "Melhor dia",
+  "@healthBestDay": {
+    "description": "The highest daily value of the range - Used in: health_metric_stats.dart"
+  },
+  "healthBestWeek": "Melhor semana",
+  "@healthBestWeek": {
+    "description": "The highest weekly average of the range - Used in: health_metric_stats.dart"
+  },
+  "healthBestMonth": "Melhor mês",
+  "@healthBestMonth": {
+    "description": "The highest monthly average of the range - Used in: health_metric_stats.dart"
+  },
+  "healthLongestNight": "Noite mais longa",
+  "@healthLongestNight": {
+    "description": "The longest sleep of the range - Used in: health_metric_stats.dart"
+  },
+  "healthLowest": "Mínimo",
+  "@healthLowest": {
+    "description": "The lowest value of the range - Used in: health_metric_stats.dart"
+  },
+  "healthHighest": "Máximo",
+  "@healthHighest": {
+    "description": "The highest value of the range - Used in: health_metric_stats.dart"
+  },
+  "healthDaysOnTarget": "Dias dentro do objetivo",
+  "@healthDaysOnTarget": {
+    "description": "Label of how many days reached the target - Used in: health_metric_stats.dart"
+  },
+  "healthDaysOnTargetValue": "{count} de {total}",
+  "@healthDaysOnTargetValue": {
+    "description": "How many of the days with data reached the target - Used in: health_metric_stats.dart",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "healthWeightChange": "Variação",
+  "@healthWeightChange": {
+    "description": "Difference between the first and the latest weight of the range - Used in: health_metric_stats.dart"
+  },
+  "healthBodyFat": "Gordura corporal",
+  "@healthBodyFat": {
+    "description": "Share of the body that is fat - Used in: health_data_day_screen.dart, health_day_sheet.dart, health_metric_stats.dart, health_values_sheet.dart"
+  },
+  "healthDays": "Dias",
+  "@healthDays": {
+    "description": "Heading of the list of days with a value - Used in: health_metric_screen.dart"
+  },
+  "healthNights": "Noites",
+  "@healthNights": {
+    "description": "Heading of the list of nights - Used in: health_metric_screen.dart"
+  },
+  "healthEntries": "Registos",
+  "@healthEntries": {
+    "description": "Heading of the list of bowel movements - Used in: bowel_movements_screen.dart"
+  },
+  "healthFasts": "Jejuns",
+  "@healthFasts": {
+    "description": "Heading of the list of fasts - Used in: fasting_screen.dart"
+  },
+  "healthMoreSources": "{count, plural, one {mais {count} fonte} many {mais {count} fontes} other {mais {count} fontes}}",
+  "@healthMoreSources": {
+    "description": "Other sources with a value for the same day, after the name of the one used - Used in: health_metric_screen.dart, health_night_screen.dart",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthSourceManual": "Introduzido no Endurain",
+  "@healthSourceManual": {
+    "description": "Source of the values the user typed in - Used in: health_source_label.dart"
+  },
+  "healthSourceVia": "{origin} através de {app}",
+  "@healthSourceVia": {
+    "description": "Data one app recorded and another one sent, such as \"Oura via Gadgetbridge\" - Used in: health_source_label.dart",
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "healthSourceUnnamed": "Fonte sem nome",
+  "@healthSourceUnnamed": {
+    "description": "A data source nothing is known about - Used in: health_source_label.dart"
+  },
+  "healthWeeklyAverages": "Cada ponto é o dia médio de uma semana.",
+  "@healthWeeklyAverages": {
+    "description": "Under a long chart, which shows weeks instead of days - Used in: health_chart_card.dart"
+  },
+  "healthMonthlyAverages": "Cada ponto é o dia médio de um mês.",
+  "@healthMonthlyAverages": {
+    "description": "Under a very long chart, which shows months instead of days - Used in: health_chart_card.dart"
+  },
+  "healthLimitedDays": "{count, plural, one {O seu servidor mostra o último {count} dia de dados de saúde.} many {O seu servidor mostra os últimos {count} dias de dados de saúde.} other {O seu servidor mostra os últimos {count} dias de dados de saúde.}}",
+  "@healthLimitedDays": {
+    "description": "When the server's administrator limits how far back health data is shown - Used in: health_metric_view.dart",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthChartSummary": "{metric}, {period}. Média {average}, mínimo {lowest}, máximo {highest}.",
+  "@healthChartSummary": {
+    "description": "What a screen reader says of a chart - Used in: health_chart_card.dart",
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      },
+      "average": {
+        "type": "String"
+      },
+      "lowest": {
+        "type": "String"
+      },
+      "highest": {
+        "type": "String"
+      }
+    }
+  },
+  "healthTrendSummary": "{metric}, tendência recente",
+  "@healthTrendSummary": {
+    "description": "What a screen reader says of the small line on a card - Used in: health_overview_cards.dart",
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "healthNoRecords": "Sem registos neste período",
+  "@healthNoRecords": {
+    "description": "A metric without data in the chosen range - Used in: health_day_sheet.dart, health_metric_view.dart, health_sources_screen.dart"
+  },
+  "healthGuestTitle": "Os seus dados de saúde, num só lugar",
+  "@healthGuestTitle": {
+    "description": "Title of the Health tab before signing in - Used in: health_records_screen.dart"
+  },
+  "healthGuestMessage": "Inicie sessão num servidor Endurain para ver o seu sono, peso, passos e muito mais.",
+  "@healthGuestMessage": {
+    "description": "Text of the Health tab before signing in - Used in: health_records_screen.dart"
+  },
+  "healthServerTooOldTitle": "Atualize o seu servidor",
+  "@healthServerTooOldTitle": {
+    "description": "Title of the Health tab while the server is too old - Used in: health_records_screen.dart"
+  },
+  "healthServerTooOldMessage": "Os seus dados de saúde aparecem aqui quando o servidor for atualizado. Está a usar o Endurain {version}.",
+  "@healthServerTooOldMessage": {
+    "description": "Text of the Health tab while the server is too old - Used in: health_records_screen.dart",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "healthEmptyTitle": "Ainda sem dados de saúde",
+  "@healthEmptyTitle": {
+    "description": "Title of the Health tab of a user without any data - Used in: health_records_screen.dart"
+  },
+  "healthLoadFailedTitle": "Não foi possível carregar os seus dados de saúde",
+  "@healthLoadFailedTitle": {
+    "description": "Title of a health screen that has nothing to show because reading it failed; the reason follows - Used in: health_load_state.dart"
+  },
+  "healthRefreshFailed": "Não foi possível atualizar. Estes valores são anteriores.",
+  "@healthRefreshFailed": {
+    "description": "Above health values that are still shown after refreshing them failed - Used in: health_load_state.dart"
+  },
+  "healthAsleepBetween": "A dormir, das {start} às {end}",
+  "@healthAsleepBetween": {
+    "description": "Above how long the person slept; start and end are clock times - Used in: health_night_screen.dart",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "healthAsleep": "A dormir",
+  "@healthAsleep": {
+    "description": "Above how long the person slept, when the times are not known - Used in: health_night_screen.dart"
+  },
+  "healthSleepScore": "Pontuação: {score}",
+  "@healthSleepScore": {
+    "description": "The sleep score its source gave, 0 to 100 - Used in: health_night_screen.dart",
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "healthSleepScoreByEndurain": "Pontuação: {score}, calculada pelo Endurain",
+  "@healthSleepScoreByEndurain": {
+    "description": "The sleep score Endurain worked out, 0 to 100 - Used in: health_night_screen.dart",
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "healthStageAwake": "Acordado",
+  "@healthStageAwake": {
+    "description": "Stage of a night; keep it short, it labels a row of the chart - Used in: health_data_day_screen.dart, sleep_stage_label.dart"
+  },
+  "healthStageRem": "REM",
+  "@healthStageRem": {
+    "description": "Stage of a night; keep it short, it labels a row of the chart - Used in: health_data_day_screen.dart, sleep_stage_label.dart"
+  },
+  "healthStageLight": "Leve",
+  "@healthStageLight": {
+    "description": "Light sleep, a stage of a night; keep it short, it labels a row of the chart - Used in: health_data_day_screen.dart, sleep_stage_label.dart"
+  },
+  "healthStageDeep": "Profundo",
+  "@healthStageDeep": {
+    "description": "Deep sleep, a stage of a night; keep it short, it labels a row of the chart - Used in: health_data_day_screen.dart, sleep_stage_label.dart"
+  },
+  "healthAwakeTimes": "{count, plural, one {{count} vez} many {{count} vezes} other {{count} vezes}}",
+  "@healthAwakeTimes": {
+    "description": "How often the person woke up in a night - Used in: sleep_stage_table.dart",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthStageChart": "Fases do sono, das {start} às {end}",
+  "@healthStageChart": {
+    "description": "What a screen reader says of the chart of a night; a table follows it - Used in: sleep_stage_chart.dart",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "healthDuringTheNight": "Durante a noite",
+  "@healthDuringTheNight": {
+    "description": "Heading of the measurements of a night - Used in: health_night_screen.dart"
+  },
+  "healthHeartRate": "Frequência cardíaca",
+  "@healthHeartRate": {
+    "description": "Average heart rate of a night - Used in: app_screens.dart, health_data_day_screen.dart, health_night_measurements.dart"
+  },
+  "healthBloodOxygen": "Oxigénio no sangue",
+  "@healthBloodOxygen": {
+    "description": "Average blood oxygen of a night - Used in: health_data_day_screen.dart, health_night_measurements.dart"
+  },
+  "healthBreathing": "Respiração",
+  "@healthBreathing": {
+    "description": "Average breathing rate of a night - Used in: health_data_day_screen.dart, health_night_measurements.dart"
+  },
+  "healthHrvRmssd": "VFC (rMSSD)",
+  "@healthHrvRmssd": {
+    "description": "Heart rate variability of a night, measured as rMSSD - Used in: health_data_day_screen.dart, health_night_measurements.dart"
+  },
+  "healthHrvSdnn": "VFC (SDNN)",
+  "@healthHrvSdnn": {
+    "description": "Heart rate variability of a night, measured as SDNN - Used in: health_data_day_screen.dart, health_night_measurements.dart"
+  },
+  "healthLowToHigh": "{low} a {high}",
+  "@healthLowToHigh": {
+    "description": "The lowest and the highest value of a night - Used in: health_night_measurements.dart",
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "healthLowestValue": "Mínimo: {value}",
+  "@healthLowestValue": {
+    "description": "The lowest value of a night - Used in: health_night_measurements.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthHrvBalanced": "Equilibrada",
+  "@healthHrvBalanced": {
+    "description": "Heart rate variability status - Used in: hrv_status_label.dart"
+  },
+  "healthHrvUnbalanced": "Desequilibrada",
+  "@healthHrvUnbalanced": {
+    "description": "Heart rate variability status - Used in: hrv_status_label.dart"
+  },
+  "healthHrvLow": "Baixa",
+  "@healthHrvLow": {
+    "description": "Heart rate variability status - Used in: hrv_status_label.dart"
+  },
+  "healthHrvPoor": "Fraca",
+  "@healthHrvPoor": {
+    "description": "Heart rate variability status - Used in: hrv_status_label.dart"
+  },
+  "healthFastInProgress": "Jejum em curso",
+  "@healthFastInProgress": {
+    "description": "Title of the running fast - Used in: fasting_active_card.dart, health_overview_cards.dart"
+  },
+  "healthFastStarted": "Início: {time}",
+  "@healthFastStarted": {
+    "description": "When the running fast started - Used in: fasting_active_card.dart",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "healthFastReachesTarget": "Atinge o objetivo: {time}",
+  "@healthFastReachesTarget": {
+    "description": "When the running fast will reach its target - Used in: fasting_active_card.dart",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "healthFastTargetReached": "Objetivo atingido",
+  "@healthFastTargetReached": {
+    "description": "The running fast has reached its target - Used in: fasting_active_card.dart"
+  },
+  "healthFastTotal": "Jejuns",
+  "@healthFastTotal": {
+    "description": "Label of how many fasts there are - Used in: fasting_screen.dart"
+  },
+  "healthFastStreak": "Sequência atual",
+  "@healthFastStreak": {
+    "description": "Label of the days in a row with a completed fast, up to now - Used in: fasting_screen.dart"
+  },
+  "healthFastLongestStreak": "Maior sequência",
+  "@healthFastLongestStreak": {
+    "description": "Label of the most days in a row with a completed fast - Used in: fasting_screen.dart"
+  },
+  "healthFastAverage": "Duração média",
+  "@healthFastAverage": {
+    "description": "Label of the average length of a fast - Used in: fasting_screen.dart"
+  },
+  "healthFastTime": "Tempo total",
+  "@healthFastTime": {
+    "description": "Label of the length of all fasts together - Used in: fasting_screen.dart"
+  },
+  "healthFastCompletion": "Concluídos",
+  "@healthFastCompletion": {
+    "description": "Label of the share of fasts that were completed, in percent - Used in: fasting_screen.dart"
+  },
+  "healthDayCount": "{count, plural, one {{count} dia} many {{count} dias} other {{count} dias}}",
+  "@healthDayCount": {
+    "description": "A number of days - Used in: fasting_screen.dart",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthFastOneMealADay": "Uma refeição por dia",
+  "@healthFastOneMealADay": {
+    "description": "A fasting protocol, also called OMAD - Used in: fasting_label.dart"
+  },
+  "healthFastCustom": "Personalizado",
+  "@healthFastCustom": {
+    "description": "A fast whose length the user chose - Used in: fasting_label.dart"
+  },
+  "healthFastStatusInProgress": "Em curso",
+  "@healthFastStatusInProgress": {
+    "description": "Status of a fast - Used in: fasting_label.dart"
+  },
+  "healthFastStatusCompleted": "Concluído",
+  "@healthFastStatusCompleted": {
+    "description": "Status of a fast - Used in: fasting_label.dart"
+  },
+  "healthFastStatusBroken": "Quebrado",
+  "@healthFastStatusBroken": {
+    "description": "Status of a fast that ended before its target - Used in: fasting_label.dart"
+  },
+  "healthFastStatusCancelled": "Cancelado",
+  "@healthFastStatusCancelled": {
+    "description": "Status of a fast - Used in: fasting_label.dart"
+  },
+  "healthFastsEmpty": "Ainda sem jejuns",
+  "@healthFastsEmpty": {
+    "description": "The list of fasts is empty - Used in: fasting_screen.dart"
+  },
+  "healthBristolType": "Tipo {type} de Bristol",
+  "@healthBristolType": {
+    "description": "Type 1 to 7 on the Bristol stool scale - Used in: bowel_movement_label.dart",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "healthStoolBrown": "Castanho",
+  "@healthStoolBrown": {
+    "description": "Color of a bowel movement - Used in: bowel_movement_label.dart"
+  },
+  "healthStoolDarkBrown": "Castanho-escuro",
+  "@healthStoolDarkBrown": {
+    "description": "Color of a bowel movement - Used in: bowel_movement_label.dart"
+  },
+  "healthStoolLightBrown": "Castanho-claro",
+  "@healthStoolLightBrown": {
+    "description": "Color of a bowel movement - Used in: bowel_movement_label.dart"
+  },
+  "healthStoolYellow": "Amarelo",
+  "@healthStoolYellow": {
+    "description": "Color of a bowel movement - Used in: bowel_movement_label.dart"
+  },
+  "healthStoolGreen": "Verde",
+  "@healthStoolGreen": {
+    "description": "Color of a bowel movement - Used in: bowel_movement_label.dart"
+  },
+  "healthStoolBlack": "Preto",
+  "@healthStoolBlack": {
+    "description": "Color of a bowel movement - Used in: bowel_movement_label.dart"
+  },
+  "healthStoolRed": "Vermelho",
+  "@healthStoolRed": {
+    "description": "Color of a bowel movement - Used in: bowel_movement_label.dart"
+  },
+  "healthStoolWhite": "Branco",
+  "@healthStoolWhite": {
+    "description": "Color of a bowel movement - Used in: bowel_movement_label.dart"
+  },
+  "healthWaterOwnNow": "{value} até agora",
+  "@healthWaterOwnNow": {
+    "description": "The water of the day before what is being added, when the user entered it - Used in: water_sheet.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthAddComposition": "Adicionar composição corporal",
+  "@healthAddComposition": {
+    "description": "Shows more fields when logging weight: body fat, body water, muscle and bone mass - Used in: health_values_sheet.dart"
+  },
+  "healthAddStages": "Adicionar fases do sono",
+  "@healthAddStages": {
+    "description": "Shows more fields when logging sleep: deep, light and REM sleep, and time awake - Used in: sleep_sheet.dart"
+  },
+  "healthEnterTotal": "Introduzir um total",
+  "@healthEnterTotal": {
+    "description": "Opens a field to type all the water of a day, instead of adding to it - Used in: water_sheet.dart"
+  },
+  "healthFieldUnit": "{label} ({unit})",
+  "@healthFieldUnit": {
+    "description": "Label of a number field: what it is and its unit, such as \"Weight (kg)\" - Used in: health_input.dart",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "healthTimeInFuture": "Isto é no futuro.",
+  "@healthTimeInFuture": {
+    "description": "Error below a time that has not come yet - Used in: sleep_sheet.dart"
+  },
+  "healthWaterTotal": "Total do dia",
+  "@healthWaterTotal": {
+    "description": "Label of the field with all the water of a day - Used in: water_sheet.dart"
+  },
+  "healthFastLength": "Duração",
+  "@healthFastLength": {
+    "description": "Label of how long a fast is to last - Used in: fast_sheet.dart, health_target_sheet.dart"
+  },
+  "healthOrderUnsavedTitle": "Descartar a nova ordem?",
+  "@healthOrderUnsavedTitle": {
+    "description": "Title of the question when leaving the order of the sources without saving it - Used in: health_sources_screen.dart"
+  },
+  "healthOrderUnsavedMessage": "Ainda não a guardou.",
+  "@healthOrderUnsavedMessage": {
+    "description": "Text of the question when leaving the order of the sources without saving it - Used in: health_sources_screen.dart"
+  },
+  "healthLogTitle": "O que quer registar?",
+  "@healthLogTitle": {
+    "description": "Title of the list of what can be logged - Used in: health_sheets.dart"
+  },
+  "healthLogEntry": "Adicionar registo",
+  "@healthLogEntry": {
+    "description": "Button that opens the list of what can be logged; also read by screen readers for the plus sign - Used in: health_records_screen.dart"
+  },
+  "healthLogMetric": "Registar: {metric}",
+  "@healthLogMetric": {
+    "description": "What the plus sign on a card does, for screen readers, and the title of the sheet; metric is the name of the metric, such as Weight - Used in: health_day_sheet.dart, health_metric_actions.dart, health_overview_cards.dart",
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "healthEditEntry": "Editar registo",
+  "@healthEditEntry": {
+    "description": "Title of the sheet that changes an entry, and what the pencil does, for screen readers - Used in: health_day_sheet.dart"
+  },
+  "healthDeleteEntry": "Eliminar registo",
+  "@healthDeleteEntry": {
+    "description": "Button that deletes an entry of the user, and what the bin does, for screen readers - Used in: health_day_sheet.dart, health_form_sheet.dart"
+  },
+  "healthDeleteTitle": "Eliminar este registo?",
+  "@healthDeleteTitle": {
+    "description": "Title of the question before deleting - Used in: health_day_sheet.dart, health_form_sheet.dart"
+  },
+  "healthDeleteMessage": "Será eliminado do seu servidor. Esta ação não pode ser anulada.",
+  "@healthDeleteMessage": {
+    "description": "Text of the question before deleting an entry - Used in: health_day_sheet.dart, health_form_sheet.dart"
+  },
+  "healthDeleteImportedMessage": "Será eliminado do seu servidor, mas não de {source}. Esta ação não pode ser anulada.",
+  "@healthDeleteImportedMessage": {
+    "description": "Text of the question before deleting a value that an app or service recorded; source is its name - Used in: health_day_sheet.dart",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthDelete": "Eliminar",
+  "@healthDelete": {
+    "description": "Button that confirms deleting - Used in: health_day_sheet.dart, health_form_sheet.dart"
+  },
+  "healthDay": "Dia",
+  "@healthDay": {
+    "description": "Label of the day an entry is for - Used in: health_day_form.dart"
+  },
+  "healthWokeUpOn": "Acordou em",
+  "@healthWokeUpOn": {
+    "description": "Label of the day a night ended on, when logging sleep - Used in: sleep_sheet.dart"
+  },
+  "healthEmptyMessage": "Adicione o seu primeiro registo ou importe o que o seu telemóvel já tem.",
+  "@healthEmptyMessage": {
+    "description": "Below the message that there is no health data yet - Used in: health_records_screen.dart"
+  },
+  "healthSaveValue": "Guardar {value}",
+  "@healthSaveValue": {
+    "description": "Button that saves the shown amount, such as \"Save 1,500 ml\" - Used in: water_sheet.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthFieldRequired": "Introduza um valor.",
+  "@healthFieldRequired": {
+    "description": "Error below an empty field - Used in: health_form_fields.dart, sleep_sheet.dart"
+  },
+  "healthFieldRange": "Introduza um valor de {lowest} a {highest}.",
+  "@healthFieldRange": {
+    "description": "Error below a field whose value is out of range - Used in: health_form_fields.dart",
+    "placeholders": {
+      "lowest": {
+        "type": "String"
+      },
+      "highest": {
+        "type": "String"
+      }
+    }
+  },
+  "healthOwnEntryNote": "Será guardado como registo seu. O Endurain passa a usá-lo em vez de {source}, a não ser que coloque {source} em primeiro na ordem das suas fontes.",
+  "@healthOwnEntryNote": {
+    "description": "Below the form when another source already has a value for the day; source is its name - Used in: health_day_form.dart",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthWaterNow": "{value} até agora, de {source}",
+  "@healthWaterNow": {
+    "description": "The water of the day before what is being added; source is an app or a service - Used in: water_sheet.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthAddAmount": "+{amount}",
+  "@healthAddAmount": {
+    "description": "Button that adds an amount of water; the unit is shown elsewhere - Used in: water_sheet.dart",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "healthBodyWater": "Água corporal",
+  "@healthBodyWater": {
+    "description": "Share of the body that is water - Used in: health_data_day_screen.dart, health_day_sheet.dart, health_values_sheet.dart"
+  },
+  "healthMuscleMass": "Massa muscular",
+  "@healthMuscleMass": {
+    "description": "Mass of the muscles of the body - Used in: health_day_sheet.dart, health_values_sheet.dart"
+  },
+  "healthBoneMass": "Massa óssea",
+  "@healthBoneMass": {
+    "description": "Mass of the bones of the body - Used in: health_day_sheet.dart, health_values_sheet.dart"
+  },
+  "healthFellAsleep": "Adormeceu",
+  "@healthFellAsleep": {
+    "description": "Label of the time a night began - Used in: sleep_sheet.dart"
+  },
+  "healthWokeUp": "Acordou",
+  "@healthWokeUp": {
+    "description": "Label of the time a night ended - Used in: sleep_sheet.dart"
+  },
+  "healthTimeAsleep": "Tempo a dormir",
+  "@healthTimeAsleep": {
+    "description": "Label of how long the user slept - Used in: sleep_sheet.dart"
+  },
+  "healthHours": "Horas",
+  "@healthHours": {
+    "description": "Label of the hours of a duration - Used in: health_form_fields.dart"
+  },
+  "healthMinutes": "Minutos",
+  "@healthMinutes": {
+    "description": "Label of the minutes of a duration - Used in: health_form_fields.dart"
+  },
+  "healthSleepTooLong": "É mais longo do que a noite.",
+  "@healthSleepTooLong": {
+    "description": "Error when the time asleep is longer than from falling asleep to waking up - Used in: sleep_sheet.dart"
+  },
+  "healthStagesTooLong": "O sono profundo, leve e REM somam mais do que o tempo a dormir.",
+  "@healthStagesTooLong": {
+    "description": "Error below the time asleep - Used in: sleep_sheet.dart"
+  },
+  "healthNotSet": "Não definido",
+  "@healthNotSet": {
+    "description": "In place of a value the user has not chosen - Used in: bowel_movement_sheet.dart, health_form_fields.dart"
+  },
+  "healthDateTime": "Data e hora",
+  "@healthDateTime": {
+    "description": "Label of when something happened - Used in: bowel_movement_sheet.dart"
+  },
+  "healthStoolType": "Tipo de fezes de Bristol",
+  "@healthStoolType": {
+    "description": "Label of the type of a bowel movement on the Bristol scale, 1 to 7 - Used in: bowel_movement_sheet.dart"
+  },
+  "healthBristol1": "1. Pedaços duros e separados",
+  "@healthBristol1": {
+    "description": "Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart"
+  },
+  "healthBristol2": "2. Forma de salsicha com grumos",
+  "@healthBristol2": {
+    "description": "Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart"
+  },
+  "healthBristol3": "3. Forma de salsicha com fissuras",
+  "@healthBristol3": {
+    "description": "Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart"
+  },
+  "healthBristol4": "4. Forma de salsicha, lisa e mole",
+  "@healthBristol4": {
+    "description": "Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart"
+  },
+  "healthBristol5": "5. Pedaços moles com contornos nítidos",
+  "@healthBristol5": {
+    "description": "Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart"
+  },
+  "healthBristol6": "6. Pastosas, com contornos irregulares",
+  "@healthBristol6": {
+    "description": "Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart"
+  },
+  "healthBristol7": "7. Líquidas",
+  "@healthBristol7": {
+    "description": "Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart"
+  },
+  "healthStoolColor": "Cor",
+  "@healthStoolColor": {
+    "description": "Label of the color of a bowel movement - Used in: bowel_movement_sheet.dart"
+  },
+  "healthNotes": "Notas",
+  "@healthNotes": {
+    "description": "Label of free text - Used in: health_form_fields.dart"
+  },
+  "healthStartFast": "Iniciar jejum",
+  "@healthStartFast": {
+    "description": "Button that starts a fast, and the title of its sheet - Used in: fast_sheet.dart, fasting_screen.dart"
+  },
+  "healthEditFast": "Editar jejum",
+  "@healthEditFast": {
+    "description": "Title of the sheet that changes a fast - Used in: fast_sheet.dart, fasting_active_card.dart"
+  },
+  "healthFastType": "Tipo de jejum",
+  "@healthFastType": {
+    "description": "Label of the fasting protocol, such as 16:8 - Used in: fast_sheet.dart"
+  },
+  "healthFastStart": "Início",
+  "@healthFastStart": {
+    "description": "Label of when a fast began - Used in: fast_sheet.dart"
+  },
+  "healthFastEnd": "Fim",
+  "@healthFastEnd": {
+    "description": "Label of when a fast ended - Used in: fast_sheet.dart"
+  },
+  "healthFastResult": "Resultado",
+  "@healthFastResult": {
+    "description": "Label of how a fast went: completed, broken or cancelled - Used in: fast_sheet.dart"
+  },
+  "healthFastEndBeforeStart": "O fim tem de ser depois do início.",
+  "@healthFastEndBeforeStart": {
+    "description": "Error when a fast ends before it began - Used in: fast_sheet.dart"
+  },
+  "healthCompleteFast": "Concluir jejum",
+  "@healthCompleteFast": {
+    "description": "Button that ends a fast that has reached its target - Used in: fasting_active_card.dart"
+  },
+  "healthBreakFast": "Terminar mais cedo",
+  "@healthBreakFast": {
+    "description": "Button that ends a fast before its target; it is saved as broken - Used in: fasting_active_card.dart, fasting_screen.dart"
+  },
+  "healthBreakFastTitle": "Terminar este jejum mais cedo?",
+  "@healthBreakFastTitle": {
+    "description": "Title of the question before ending a fast early - Used in: fasting_screen.dart"
+  },
+  "healthBreakFastMessage": "Termina agora e é guardado como interrompido.",
+  "@healthBreakFastMessage": {
+    "description": "Text of the question before ending a fast early - Used in: fasting_screen.dart"
+  },
+  "healthCancelFast": "Cancelar jejum",
+  "@healthCancelFast": {
+    "description": "Button that ends a fast that is not to count - Used in: fasting_active_card.dart, fasting_screen.dart"
+  },
+  "healthCancelFastTitle": "Cancelar este jejum?",
+  "@healthCancelFastTitle": {
+    "description": "Title of the question before cancelling a fast - Used in: fasting_screen.dart"
+  },
+  "healthCancelFastMessage": "Termina agora e é guardado como cancelado.",
+  "@healthCancelFastMessage": {
+    "description": "Text of the question before cancelling a fast - Used in: fasting_screen.dart"
+  },
+  "healthKeepFasting": "Continuar o jejum",
+  "@healthKeepFasting": {
+    "description": "Button that closes the question and lets the fast go on - Used in: fasting_screen.dart"
+  },
+  "healthSetTarget": "Definir objetivo",
+  "@healthSetTarget": {
+    "description": "What the flag in the title bar does, for screen readers - Used in: health_metric_actions.dart"
+  },
+  "healthTargetTitle": "Objetivo: {metric}",
+  "@healthTargetTitle": {
+    "description": "Title of the sheet that sets a target; metric is the name of the metric, such as Weight - Used in: health_target_sheet.dart",
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "healthTargetPerDay": "Por dia",
+  "@healthTargetPerDay": {
+    "description": "Label of the field with a daily target - Used in: health_target_sheet.dart"
+  },
+  "healthTargetHint": "Deixe vazio para não ter objetivo.",
+  "@healthTargetHint": {
+    "description": "Below the field of a target - Used in: health_target_sheet.dart"
+  },
+  "healthUsed": "Usado",
+  "@healthUsed": {
+    "description": "Mark of the value Endurain uses for the day, when several sources have one; keep it short - Used in: health_day_sheet.dart"
+  },
+  "healthDaySourcesNote": "O Endurain usa a primeira fonte da sua ordem que tenha um valor.",
+  "@healthDaySourcesNote": {
+    "description": "Below the values of one day from several sources - Used in: health_day_sheet.dart"
+  },
+  "healthChangeOrder": "Alterar a ordem das fontes",
+  "@healthChangeOrder": {
+    "description": "Button that opens the order of the sources - Used in: health_day_sheet.dart"
+  },
+  "healthSources": "Fontes",
+  "@healthSources": {
+    "description": "Title of the page with the sources of health data, and the entry that opens it - Used in: health_night_screen.dart, health_records_screen.dart, health_sources_screen.dart"
+  },
+  "healthSourcesSubtitle": "De onde vêm os seus dados e o que é usado primeiro",
+  "@healthSourcesSubtitle": {
+    "description": "Below the entry that opens the sources - Used in: health_records_screen.dart"
+  },
+  "healthSourcesOrderNote": "Quando um dia tem vários valores, é usada a primeira fonte desta lista que tenha um. Isto também se aplica a dias passados.",
+  "@healthSourcesOrderNote": {
+    "description": "Above the order of the sources - Used in: health_sources_screen.dart"
+  },
+  "healthSaveOrder": "Guardar ordem",
+  "@healthSaveOrder": {
+    "description": "Button that saves the order of the sources - Used in: health_sources_screen.dart"
+  },
+  "healthOrderSaved": "Ordem guardada.",
+  "@healthOrderSaved": {
+    "description": "Short message after saving the order of the sources - Used in: health_sources_screen.dart"
+  },
+  "healthYourSources": "As suas fontes",
+  "@healthYourSources": {
+    "description": "Heading of the list of all sources - Used in: health_sources_screen.dart"
+  },
+  "healthSourceSince": "Desde {date}",
+  "@healthSourceSince": {
+    "description": "When a source was first seen - Used in: health_sources_screen.dart",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "healthRenameSource": "Mudar o nome da fonte",
+  "@healthRenameSource": {
+    "description": "Title of the sheet with the name of a source, and what the pencil does, for screen readers - Used in: health_source_name_sheet.dart, health_sources_screen.dart"
+  },
+  "healthSourceName": "Nome",
+  "@healthSourceName": {
+    "description": "Label of the name of a source - Used in: health_source_name_sheet.dart"
+  },
+  "healthSourceNameHint": "Deixe vazio para usar o nome da própria aplicação.",
+  "@healthSourceNameHint": {
+    "description": "Below the field with the name of a source - Used in: health_source_name_sheet.dart"
+  },
   "sensorsTitle": "Sensores",
   "sensorsSettingsSubtitle": "Monitores de frequência cardíaca e outros sensores externos",
   "sensorsHeartRateSection": "Frequência cardíaca",
@@ -2105,11 +3133,113 @@
       }
     }
   },
+  "unitKilogram": "{value} kg",
+  "@unitKilogram": {
+    "description": "Mass in kilograms - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitPound": "{value} lb",
+  "@unitPound": {
+    "description": "Mass in pounds - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilliliter": "{value} ml",
+  "@unitMilliliter": {
+    "description": "Volume in millilitres - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFluidOunce": "{value} fl oz",
+  "@unitFluidOunce": {
+    "description": "Volume in US fluid ounces - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilliseconds": "{value} ms",
+  "@unitMilliseconds": {
+    "description": "Milliseconds, for heart rate variability - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitDegreeCelsius": "{value} °C",
+  "@unitDegreeCelsius": {
+    "description": "Degrees Celsius - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitDegreeFahrenheit": "{value} °F",
+  "@unitDegreeFahrenheit": {
+    "description": "Degrees Fahrenheit - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitPerMinute": "{value}/min",
+  "@unitPerMinute": {
+    "description": "Times per minute, for the breathing rate - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} h {minutes} min",
+  "@durationHoursMinutes": {
+    "description": "Duration in hours and minutes - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{hours} h",
+  "@durationHours": {
+    "description": "Duration in whole hours - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "description": "Duration in minutes - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "unitsTitle": "Unidades",
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
   },
-  "unitsSubtitle": "Unidades de distância, velocidade e altitude",
+  "unitsSubtitle": "Unidades de distância, velocidade, altitude e peso",
   "@unitsSubtitle": {
     "description": "Units settings entry subtitle - Used in: settings_screen.dart"
   },
@@ -2117,11 +3247,11 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "Métrico (km)",
+  "unitsMetric": "Métrico (km, kg)",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Imperial (mi)",
+  "unitsImperial": "Imperial (mi, lb)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
@@ -2397,5 +3527,331 @@
         "example": "Pace 4:12 min/km"
       }
     }
+  },
+  "@sectionHealthData": "=== IMPORTAÇÃO DE DADOS DE SAÚDE DIÁRIOS (features/health/screens/daily_health_data_screen.dart) ===",
+  "errorHealthDataAppIdentityRequired": "Inicie sessão novamente para importar os seus dados de saúde.",
+  "@errorHealthDataAppIdentityRequired": {
+    "description": "Error when the server wants to know which app sends health data and the session does not say - Used in: error_localizations.dart"
+  },
+  "errorHealthDataImportFailed": "Não foi possível importar os seus dados de saúde. Tente novamente.",
+  "@errorHealthDataImportFailed": {
+    "description": "Error when daily health data could not be sent - Used in: error_localizations.dart"
+  },
+  "errorHealthDataRefused": "O servidor não aceitou este valor.",
+  "@errorHealthDataRefused": {
+    "description": "Error of one day's value the server refused - Used in: error_localizations.dart"
+  },
+  "errorHealthDataSourceLimit": "A sua conta já tem dados de saúde do número máximo de aplicações que o servidor aceita. Não é possível importar dados de uma nova aplicação.",
+  "@errorHealthDataSourceLimit": {
+    "description": "Error when the account has the most sources of health data the server allows - Used in: error_localizations.dart"
+  },
+  "healthDataTitle": "Dados de saúde diários",
+  "@healthDataTitle": {
+    "description": "Title of the screen that imports steps, sleep, weight and water, and of its entry in Settings - Used in: daily_health_data_screen.dart, settings_screen.dart"
+  },
+  "healthDataSettingsSubtitle": "Importar passos, sono, peso e água",
+  "@healthDataSettingsSubtitle": {
+    "description": "Subtitle of the entry in Settings - Used in: health_data_import_tile.dart, settings_screen.dart"
+  },
+  "healthDataSetupIntro": "Escolha o que o Endurain pode ler do {store} e enviar para o seu servidor. Nada é enviado até iniciar uma importação ou ativar a importação automática.",
+  "@healthDataSetupIntro": {
+    "description": "Text above the choices the first time; store is Apple Health or Health Connect - Used in: health_data_setup_view.dart",
+    "placeholders": {
+      "store": {
+        "type": "String",
+        "example": "Apple Health"
+      }
+    }
+  },
+  "healthDataTotalPerDay": "Total por dia",
+  "@healthDataTotalPerDay": {
+    "description": "What is imported of steps and of water - Used in: health_data_kind_switches.dart"
+  },
+  "healthDataSleepAndRecovery": "Sono e recuperação",
+  "@healthDataSleepAndRecovery": {
+    "description": "Switch for importing nights and what was measured during them - Used in: health_data_kind_switches.dart"
+  },
+  "healthDataSleepDescription": "Fases, frequência cardíaca, frequência cardíaca em repouso, VFC, oxigénio no sangue, respiração e temperatura da pele durante a noite",
+  "@healthDataSleepDescription": {
+    "description": "What is imported of a night - Used in: health_data_kind_switches.dart"
+  },
+  "healthDataWeightDescription": "Com a gordura corporal, quando medida",
+  "@healthDataWeightDescription": {
+    "description": "What is imported of weight - Used in: health_data_kind_switches.dart"
+  },
+  "healthDataWeightDescriptionAndroid": "Com a gordura e a água corporais, quando medidas",
+  "@healthDataWeightDescriptionAndroid": {
+    "description": "What is imported of weight on Android, where Health Connect also has body water - Used in: health_data_kind_switches.dart"
+  },
+  "healthDataHowFarBack": "Até quando recuar",
+  "@healthDataHowFarBack": {
+    "description": "Choice of the days to import - Used in: health_data_range_tile.dart"
+  },
+  "healthDataRange90Days": "Últimos 90 dias",
+  "@healthDataRange90Days": {
+    "description": "Range option - Used in: health_data_label.dart"
+  },
+  "healthDataSentTo": "Enviados para {server}. O Endurain nunca altera aqui os seus dados do {store}.",
+  "@healthDataSentTo": {
+    "description": "Text below the choices the first time; server is the address of the user's server - Used in: health_data_kinds_screen.dart, health_data_setup_view.dart",
+    "placeholders": {
+      "server": {
+        "type": "String",
+        "example": "health.example.org"
+      },
+      "store": {
+        "type": "String",
+        "example": "Apple Health"
+      }
+    }
+  },
+  "healthDataContinue": "Continuar",
+  "@healthDataContinue": {
+    "description": "Button that asks for access to the health data - Used in: health_data_setup_view.dart"
+  },
+  "healthDataAutoSubtitle": "Quando a aplicação abre e, se permitido, em segundo plano",
+  "@healthDataAutoSubtitle": {
+    "description": "Subtitle of the switch for automatic import - Used in: health_data_available_view.dart"
+  },
+  "healthDataWhatToImport": "O que importar",
+  "@healthDataWhatToImport": {
+    "description": "Entry that opens the switches for steps, sleep, weight and water, and the title of their screen - Used in: health_data_available_view.dart, health_data_kinds_screen.dart"
+  },
+  "healthDataNothingSelected": "Nada selecionado",
+  "@healthDataNothingSelected": {
+    "description": "Subtitle when every kind of data is switched off - Used in: health_data_available_view.dart"
+  },
+  "healthDataCountStepDays": "{count, plural, one {Dia de passos} other {Dias de passos}}",
+  "@healthDataCountStepDays": {
+    "description": "Label below the number of days with steps that can be imported; the number is shown above it - Used in: health_data_counts.dart",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "healthDataCountNights": "{count, plural, one {Noite de sono} other {Noites de sono}}",
+  "@healthDataCountNights": {
+    "description": "Label below the number of nights that can be imported - Used in: health_data_counts.dart",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "28"
+      }
+    }
+  },
+  "healthDataCountWeights": "{count, plural, one {Registo de peso} other {Registos de peso}}",
+  "@healthDataCountWeights": {
+    "description": "Label below the number of weights that can be imported - Used in: health_data_counts.dart",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "13"
+      }
+    }
+  },
+  "healthDataCountWaterDays": "{count, plural, one {Dia de água} other {Dias de água}}",
+  "@healthDataCountWaterDays": {
+    "description": "Label below the number of days with water that can be imported - Used in: health_data_counts.dart",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "9"
+      }
+    }
+  },
+  "healthDataNotImported": "Ainda não importados",
+  "@healthDataNotImported": {
+    "description": "Header of the days that can be imported - Used in: health_data_available_view.dart"
+  },
+  "healthDataStepsValue": "{steps, plural, one {{formatted} passo} other {{formatted} passos}}",
+  "@healthDataStepsValue": {
+    "description": "Steps of a day in a line with its other values - Used in: health_data_available_view.dart",
+    "placeholders": {
+      "steps": {
+        "type": "int",
+        "example": "6238"
+      },
+      "formatted": {
+        "type": "String",
+        "example": "6,238"
+      }
+    }
+  },
+  "healthDataSleepValue": "{duration} de sono",
+  "@healthDataSleepValue": {
+    "description": "Sleep of a night in a line with the other values of the day - Used in: health_data_available_view.dart",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "7 h 28 min"
+      }
+    }
+  },
+  "healthDataWaterValue": "{volume} de água",
+  "@healthDataWaterValue": {
+    "description": "Water of a day in a line with its other values - Used in: health_data_available_view.dart",
+    "placeholders": {
+      "volume": {
+        "type": "String",
+        "example": "1,250 ml"
+      }
+    }
+  },
+  "healthDataImport": "Importar",
+  "@healthDataImport": {
+    "description": "Button that imports the chosen days - Used in: health_data_import_bar.dart"
+  },
+  "healthDataImportFrom": "Importar de {store}",
+  "@healthDataImportFrom": {
+    "description": "Button of the empty Health tab; store is Apple Health or Health Connect - Used in: app_screens.dart",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "healthDataImportDays": "{count, plural, one {Importar {count} dia} other {Importar {count} dias}}",
+  "@healthDataImportDays": {
+    "description": "Button that imports the days listed - Used in: health_data_import_bar.dart",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "healthDataImporting": "A importar: {done} de {total} dias",
+  "@healthDataImporting": {
+    "description": "How far a running import is - Used in: health_data_import_bar.dart, health_data_import_tile.dart",
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "example": "62"
+      },
+      "total": {
+        "type": "int",
+        "example": "365"
+      }
+    }
+  },
+  "healthDataStop": "Parar",
+  "@healthDataStop": {
+    "description": "Button that stops a running import - Used in: health_data_import_bar.dart"
+  },
+  "healthDataStopping": "A parar…",
+  "@healthDataStopping": {
+    "description": "Label of the stop button until the import ends - Used in: health_data_import_bar.dart"
+  },
+  "healthDataUpToDate": "Atualizado",
+  "@healthDataUpToDate": {
+    "description": "Shown when everything on the phone was imported - Used in: health_data_status_tile.dart"
+  },
+  "healthDataLastImport": "Última importação: {dateTime}",
+  "@healthDataLastImport": {
+    "description": "When the last import finished - Used in: health_data_import_tile.dart, health_data_status_tile.dart",
+    "placeholders": {
+      "dateTime": {
+        "type": "String",
+        "example": "12/29/2026 9:36 AM"
+      }
+    }
+  },
+  "healthDataNotFinished": "A última importação não terminou",
+  "@healthDataNotFinished": {
+    "description": "Title above the reason the last import stopped - Used in: health_data_status_tile.dart"
+  },
+  "healthDataNoneFound": "Não foram encontrados dados de saúde nestes dias.",
+  "@healthDataNoneFound": {
+    "description": "Shown when the phone returned nothing for the chosen days - Used in: health_data_available_view.dart"
+  },
+  "healthDataAccessMayBeOffIos": "O acesso do Endurain pode estar desativado. O iOS não o indica às aplicações.",
+  "@healthDataAccessMayBeOffIos": {
+    "description": "Below the message that no data was found, on iPhone - Used in: health_data_available_view.dart"
+  },
+  "healthDataHowToChangeIos": "Abra a app Saúde, toque na sua imagem de perfil, depois em Apps e Serviços, e selecione Endurain. Ative os dados que quer importar.",
+  "@healthDataHowToChangeIos": {
+    "description": "Steps for changing the access to daily health data on iPhone - Used in: health_data_available_view.dart"
+  },
+  "healthDataNotAllowed": "Sem permissão no Health Connect: {kinds}",
+  "@healthDataNotAllowed": {
+    "description": "The kinds of data that are switched on but that Endurain may not read, on Android - Used in: health_data_available_view.dart",
+    "placeholders": {
+      "kinds": {
+        "type": "String",
+        "example": "Steps, Weight"
+      }
+    }
+  },
+  "healthDataHistoryLimitAndroid": "O Health Connect só partilha dias mais antigos se permitir \"Aceder a dados anteriores\".",
+  "@healthDataHistoryLimitAndroid": {
+    "description": "Why the days end about 30 days ago, on Android - Used in: health_data_available_view.dart"
+  },
+  "healthDataHistoryLimitIos": "Os dias mais antigos não são mostrados porque o Endurain só pode ler o seu histórico recente do Saúde. Para os importar, abra a app Saúde, toque na sua imagem de perfil, depois em Apps e Serviços, selecione Endurain e permita a leitura de todo o histórico.",
+  "@healthDataHistoryLimitIos": {
+    "description": "Why older days are missing, on iPhone - Used in: health_data_available_view.dart"
+  },
+  "healthDataServerLimit": "O seu servidor aceita dados de saúde a partir de {date}.",
+  "@healthDataServerLimit": {
+    "description": "Why older days are missing when the server limits them - Used in: health_data_available_view.dart",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "11/29/2026"
+      }
+    }
+  },
+  "healthDataReadSoFar": "Dias desde {date}. A importação abrange todo o período.",
+  "@healthDataReadSoFar": {
+    "description": "Tells that only the newest days of a long range are listed - Used in: health_data_available_view.dart",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "11/29/2026"
+      }
+    }
+  },
+  "healthDataImportedEmpty": "Ainda não foi importado nada.",
+  "@healthDataImportedEmpty": {
+    "description": "Shown on the Imported tab before the first import - Used in: health_data_imported_view.dart"
+  },
+  "healthDataInstallDescription": "A importação de dados de saúde precisa do Health Connect. Instale-o ou atualize-o para continuar.",
+  "@healthDataInstallDescription": {
+    "description": "Shown when Health Connect is missing or too old - Used in: daily_health_data_screen.dart"
+  },
+  "healthDataSignInTitle": "Inicie sessão novamente para importar",
+  "@healthDataSignInTitle": {
+    "description": "Title shown when the server wants to know the app and the session does not say - Used in: daily_health_data_screen.dart"
+  },
+  "healthDataSignInMessage": "O seu servidor precisa de saber que aplicação envia estes dados. Iniciou sessão antes de o Endurain o indicar.",
+  "@healthDataSignInMessage": {
+    "description": "Why signing in again is needed - Used in: daily_health_data_screen.dart"
+  },
+  "healthDataSignInKeepsData": "As suas gravações e definições ficam neste telemóvel.",
+  "@healthDataSignInKeepsData": {
+    "description": "Reassurance above the button that signs out and opens the sign-in screen - Used in: daily_health_data_screen.dart"
+  },
+  "healthDataSignInButton": "Iniciar sessão novamente",
+  "@healthDataSignInButton": {
+    "description": "Button that signs out and opens the sign-in screen - Used in: daily_health_data_screen.dart"
+  },
+  "healthDataFromTo": "{from} a {to}",
+  "@healthDataFromTo": {
+    "description": "When a night began and ended, or the lowest and highest heart rate during it - Used in: health_data_day_screen.dart",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "11:10 PM"
+      },
+      "to": {
+        "type": "String",
+        "example": "6:38 AM"
+      }
+    }
+  },
+  "healthDataSkinTemperatureChange": "Variação da temperatura da pele",
+  "@healthDataSkinTemperatureChange": {
+    "description": "Label of the difference from the usual skin temperature - Used in: health_data_day_screen.dart"
   }
 }

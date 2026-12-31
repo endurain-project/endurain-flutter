@@ -52,6 +52,10 @@ class ApiResponse {
   static const String idempotencyKeyInFlightType =
       'urn:endurain:error:idempotency-key-in-flight';
 
+  /// The problem `type` of the `409` refusing what clashes with something the
+  /// server already has.
+  static const String conflictType = 'urn:endurain:error:conflict';
+
   /// The failed [response] as an [AppException] with [code], or with
   /// [AppErrorCode.serverUpgradeInProgress] when the server is upgrading: that
   /// refusal is the same for every request and says nothing about this one.

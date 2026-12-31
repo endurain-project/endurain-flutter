@@ -29,15 +29,16 @@ void main() {
   group('ServerVersion.isSupported', () {
     test('accepts the minimum and anything newer', () {
       expect(ServerVersion.minimumSupported.isSupported, isTrue);
-      expect(ServerVersion.tryParse('v0.22.0-beta1')!.isSupported, isTrue);
-      expect(const ServerVersion(0, 22, 1).isSupported, isTrue);
-      expect(const ServerVersion(0, 23, 0).isSupported, isTrue);
-      expect(const ServerVersion(1, 0, 0).isSupported, isTrue);
+      expect(ServerVersion.minimumSupported, const ServerVersion(2027, 1, 0));
+      expect(ServerVersion.tryParse('v2027.1.0-beta1')!.isSupported, isTrue);
+      expect(const ServerVersion(2027, 1, 1).isSupported, isTrue);
+      expect(const ServerVersion(2027, 2, 0).isSupported, isTrue);
+      expect(const ServerVersion(2028, 1, 0).isSupported, isTrue);
     });
 
     test('refuses an older server', () {
-      expect(const ServerVersion(0, 21, 9).isSupported, isFalse);
-      expect(const ServerVersion(0, 9, 0).isSupported, isFalse);
+      expect(const ServerVersion(0, 22, 9).isSupported, isFalse);
+      expect(const ServerVersion(2027, 0, 9).isSupported, isFalse);
     });
   });
 

@@ -14,7 +14,8 @@
     <string name="activity_recording_alert_channel_name">Recording alerts</string>
     <string name="activity_recording_alert_channel_description">Shown when a recording stops while Endurain is in the background.</string>
     <string name="health_rationale_title">Endurain health data</string>
-    <string name="health_rationale_usage">Endurain reads workouts, routes, heart rate, and distance only to import activities: the selected ones and, with automatic import on, new ones in the background.</string>
+    <string name="health_rationale_usage">Endurain reads workouts, routes, heart rate, and distance to import activities: the selected ones and, with automatic import on, new ones in the background.</string>
+    <string name="health_rationale_daily">If you set up the import of daily health data, Endurain also reads your steps, sleep, weight, body fat, body water and water intake, and for each night your heart rate, resting heart rate, heart rate variability, blood oxygen, breathing rate and skin temperature. It sends the data you choose only to the Endurain server you connect.</string>
     <string name="health_rationale_write">Endurain also writes the workouts you record, with their route, distance, and heart rate, to Health Connect. You can turn this off in the app\'s settings.</string>
     <string name="health_rationale_storage">Selected route data is stored on this device and uploaded only to the Endurain server you connect.</string>
     <string name="health_rationale_privacy_policy">Privacy policy</string>

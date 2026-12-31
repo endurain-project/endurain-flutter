@@ -9,7 +9,8 @@
     <string name="activity_recording_alert_channel_name">Kayıt uyarıları</string>
     <string name="activity_recording_alert_channel_description">Endurain arka plandayken bir kayıt durduğunda gösterilir.</string>
     <string name="health_rationale_title">Endurain sağlık verileri</string>
-    <string name="health_rationale_usage">Endurain antrenmanları, rotaları, nabzı ve mesafeyi yalnızca etkinlikleri içe aktarmak için okur: seçilenleri ve otomatik içe aktarma açıkken yenilerini arka planda.</string>
+    <string name="health_rationale_usage">Endurain antrenmanları, rotaları, nabzı ve mesafeyi etkinlikleri içe aktarmak için okur: seçilenleri ve otomatik içe aktarma açıkken yenilerini arka planda.</string>
+    <string name="health_rationale_daily">Günlük sağlık verilerini içe aktarmayı ayarlarsanız Endurain adımlarınızı, uykunuzu, kilonuzu, vücut yağınızı, vücut suyunuzu ve içtiğiniz suyu, her gece için de nabzınızı, dinlenme nabzınızı, nabız değişkenliğinizi, kandaki oksijeni, solunum hızınızı ve cilt sıcaklığınızı okur. Seçtiğiniz veriler yalnızca bağlandığınız Endurain sunucusuna gönderilir.</string>
     <string name="health_rationale_write">Endurain kaydettiğiniz antrenmanları rotası, mesafesi ve nabzıyla birlikte Health Connect\'e de yazar. Bunu uygulamanın ayarlarından kapatabilirsiniz.</string>
     <string name="health_rationale_storage">Seçilen rota verileri bu cihazda saklanır ve yalnızca bağlandığınız Endurain sunucusuna yüklenir.</string>
     <string name="health_rationale_privacy_policy">Gizlilik politikası</string>

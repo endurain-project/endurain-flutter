@@ -1,26 +1,13 @@
-import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
+import 'package:endurain/features/health/services/health_data_origin.dart';
 import 'package:endurain/features/health/services/health_heart_rate_index.dart';
 import 'package:endurain/features/health/services/health_route_correlation.dart';
 import 'package:endurain/features/health/services/health_workout_activity_type.dart';
-import 'package:endurain/features/health/services/health_workout_origin.dart';
 import 'package:endurain/features/health/services/heart_rate_series_reader.dart';
 import 'package:health/health.dart';
-
-/// Whether [appId] (see [healthWritingAppId]) is one of Endurain's own apps.
-///
-/// The workouts Endurain saves are recordings it already holds: the phone's
-/// own, and its companion watch app's, which reach the phone through the watch
-/// transport. Health Sync never offers or imports them. Any id of the app
-/// family counts, because a watch workout does not always reach the phone
-/// under the watch app's own id. Filtering by source (rather than only by the
-/// health workout id a handoff carries) also covers a workout that syncs to
-/// the phone's health store before the watch's own transfer arrives.
-bool _isEndurainApp(String appId) =>
-    appId == ApiConstants.appId || appId.startsWith('${ApiConstants.appId}.');
 
 /// Padding around each workout when reading its heart rate series, so a
 /// reading just before the start or after the end can still reach the first
@@ -77,7 +64,7 @@ Future<HealthWorkoutPartition> partitionHealthWorkoutPoints(
   var excluded = 0;
   for (final point in points) {
     final appId = healthWritingAppId(point);
-    if (_isEndurainApp(appId)) {
+    if (isEndurainApp(appId)) {
       companion++;
       companionSourceIds.add(appId);
     } else if (exclude != null && await exclude(point.uuid)) {
@@ -216,7 +203,7 @@ List<HealthHeartRateSample> heartRateSamplesFromReadings(
 /// the platform marks it indoor.
 ///
 /// [androidAppName] is the name of the app that wrote it, on Android (see
-/// [healthWorkoutOrigin]).
+/// [healthDataOrigin]).
 ///
 /// Returns `null` when the data point is not a workout type (should not
 /// happen in practice but guards against API changes).
@@ -253,7 +240,7 @@ HealthWorkout? mapHealthWorkout({
   final startedAt = point.dateFrom.toUtc();
   final endedAt = point.dateTo.toUtc();
   final duration = value.duration?.toDouble();
-  final origin = healthWorkoutOrigin(point, androidAppName: androidAppName);
+  final origin = healthDataOrigin(point, androidAppName: androidAppName);
   return HealthWorkout(
     sourceId: point.uuid,
     type: value.workoutActivityType.activityType,

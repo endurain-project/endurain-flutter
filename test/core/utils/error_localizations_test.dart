@@ -59,7 +59,7 @@ void main() {
     });
 
     test('names the server version the app needs', () {
-      for (final details in [null, '0.21.0']) {
+      for (final details in [null, '0.22.3']) {
         expect(
           localizedErrorMessage(
             AppException(
@@ -68,7 +68,7 @@ void main() {
             ),
             l10n,
           ),
-          l10n.errorServerVersionUnsupported('0.22.0'),
+          l10n.errorServerVersionUnsupported('2027.1.0'),
         );
       }
     });

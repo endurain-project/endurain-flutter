@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:endurain/core/utils/connection_identity.dart';
+import 'package:endurain/features/health/repositories/health_import_database.dart';
 import 'package:endurain/features/health/repositories/sqflite_health_import_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -13,8 +14,10 @@ void main() {
 
   SqfliteHealthImportStore makeStore({DateTime Function()? now}) =>
       SqfliteHealthImportStore(
-        databaseFactory: databaseFactoryFfi,
-        databasePath: inMemoryDatabasePath,
+        database: healthImportDatabase(
+          databaseFactory: databaseFactoryFfi,
+          databasePath: inMemoryDatabasePath,
+        ),
         now: now,
       );
 
@@ -201,9 +204,11 @@ void main() {
       });
       var tick = DateTime.utc(2026, 6, 2, 10);
       final store = SqfliteHealthImportStore(
-        databaseFactory: databaseFactoryFfi,
-        databasePath:
-            '${tempDir.path}${Platform.pathSeparator}health_import.db',
+        database: healthImportDatabase(
+          databaseFactory: databaseFactoryFfi,
+          databasePath:
+              '${tempDir.path}${Platform.pathSeparator}health_import.db',
+        ),
         now: () {
           tick = tick.add(const Duration(seconds: 1));
           return tick;
@@ -270,15 +275,17 @@ void main() {
         addTearDown(() => dir.delete(recursive: true));
         final dbPath = '${dir.path}/health_import.db';
         final store = SqfliteHealthImportStore(
-          databaseFactory: databaseFactoryFfi,
-          databasePath: dbPath,
+          database: healthImportDatabase(
+            databaseFactory: databaseFactoryFfi,
+            databasePath: dbPath,
+          ),
         );
         // Force the database open + migrations by issuing a query.
         await store.isImported(profileId: profileA, sourceId: 'any');
 
         final db = await databaseFactoryFfi.openDatabase(dbPath);
         addTearDown(db.close);
-        expect(await db.getVersion(), 4);
+        expect(await db.getVersion(), 5);
         expect(
           await db.query(
             'sqlite_master',
@@ -347,8 +354,10 @@ void main() {
 
       // Opening through the store runs the v3 upgrade.
       final store = SqfliteHealthImportStore(
-        databaseFactory: databaseFactoryFfi,
-        databasePath: dbPath,
+        database: healthImportDatabase(
+          databaseFactory: databaseFactoryFfi,
+          databasePath: dbPath,
+        ),
       );
       expect(
         await store.localActivityIdFor(profileId: profileA, sourceId: 'uuid-1'),
@@ -358,7 +367,7 @@ void main() {
 
       final db = await databaseFactoryFfi.openDatabase(dbPath);
       addTearDown(db.close);
-      expect(await db.getVersion(), 4);
+      expect(await db.getVersion(), 5);
       final columns = await db.rawQuery('PRAGMA table_info(imported_workouts)');
       final names = columns.map((column) => column['name']).toSet();
       expect(names, contains('profile_id'));

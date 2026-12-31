@@ -86,6 +86,13 @@ GoRouter buildAppRouter({
             listenable: session,
             builder: (context, _) => AppBottomNav(
               mapTab: screens.map,
+              healthTab: (context) => screens.healthRecords(
+                context,
+                isGuest: session.isGuest,
+                // Push so the back button returns to the Health tab
+                // underneath.
+                onSignIn: () => context.push(AppRoutes.login),
+              ),
               settingsTab: (context) => screens.settings(
                 context,
                 onLogout: onLogout,

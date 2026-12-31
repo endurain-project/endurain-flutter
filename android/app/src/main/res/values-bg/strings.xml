@@ -9,7 +9,8 @@
     <string name="activity_recording_alert_channel_name">Известия за записа</string>
     <string name="activity_recording_alert_channel_description">Показва се, когато записът спре, докато Endurain е във фонов режим.</string>
     <string name="health_rationale_title">Здравни данни в Endurain</string>
-    <string name="health_rationale_usage">Endurain чете тренировки, маршрути, пулс и разстояние само за да импортира дейности: избраните и, при включено автоматично импортиране, новите във фонов режим.</string>
+    <string name="health_rationale_usage">Endurain чете тренировки, маршрути, пулс и разстояние, за да импортира дейности: избраните и, при включено автоматично импортиране, новите във фонов режим.</string>
+    <string name="health_rationale_daily">Ако настроите импортирането на ежедневни здравни данни, Endurain чете и крачките, съня, теглото, телесните мазнини, водата в тялото и приетата вода, а за всяка нощ – пулса, пулса в покой, вариабилността на пулса, кислорода в кръвта, честотата на дишане и температурата на кожата. Избраните от вас данни се изпращат само на сървъра на Endurain, към който се свържете.</string>
     <string name="health_rationale_write">Endurain също записва тренировките, които записвате, с маршрута, разстоянието и пулса в Health Connect. Можете да изключите това в настройките на приложението.</string>
     <string name="health_rationale_storage">Данните за избраните маршрути се съхраняват на това устройство и се качват само на сървъра на Endurain, към който се свържете.</string>
     <string name="health_rationale_privacy_policy">Политика за поверителност</string>

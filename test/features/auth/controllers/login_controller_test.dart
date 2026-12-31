@@ -358,7 +358,7 @@ void main() {
       final controller = LoginController(
         authCoordinator: _repository(
           storage: SecureStorageService(),
-          serverVersion: 'v0.21.0',
+          serverVersion: 'v0.22.3',
           client: MockClient((request) async {
             fail('Nothing else is asked of an unsupported server.');
           }),
@@ -383,7 +383,7 @@ void main() {
               'code',
               AppErrorCode.serverVersionUnsupported,
             )
-            .having((error) => error.details, 'details', '0.21.0'),
+            .having((error) => error.details, 'details', '0.22.3'),
       );
       controller.dispose();
     });
@@ -1337,7 +1337,7 @@ class _FailingWritesPreferencesStore extends FakePreferencesStore {
 AuthCoordinator _repository({
   required SecureStorageService storage,
   required http.Client client,
-  String serverVersion = 'v0.22.0',
+  String serverVersion = 'v2027.1.0',
   Future<http.Response>? discovery,
 }) {
   // One shared sign-in flow, as the app wires it: an SSO sign-in with MFA

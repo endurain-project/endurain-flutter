@@ -389,187 +389,187 @@
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain чете тренировките ви и техните маршрути, за да ги импортира, пулса ви по време на запис, без да го запазва два пъти, и разстоянието и изгорената енергия, за да ги показва в реално време на Apple Watch."
+            "value" : "Endurain чете тренировките ви и техните маршрути, за да ги импортира, пулса ви по време на запис, без да го запазва два пъти, и разстоянието и изгорената енергия, за да ги показва в реално време на Apple Watch. Ако импортирате ежедневни здравни данни, чете и крачките, съня, теглото, телесните мазнини и приетата вода, както и жизнените показатели през нощта, за да ги изпраща на вашия сървър на Endurain."
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain llegeix els vostres entrenaments i les seves rutes per importar-los, la vostra freqüència cardíaca durant els enregistraments sense desar-la dues vegades, i la distància i l'energia cremada per mostrar-les en directe a l'Apple Watch."
+            "value" : "Endurain llegeix els vostres entrenaments i les seves rutes per importar-los, la vostra freqüència cardíaca durant els enregistraments sense desar-la dues vegades, i la distància i l'energia cremada per mostrar-les en directe a l'Apple Watch. Si importeu dades de salut diàries, també llegeix els passos, el son, el pes, el greix corporal i l'aigua, i les constants vitals de les nits, per enviar-los al vostre servidor d'Endurain."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain čte vaše tréninky a jejich trasy, aby je mohl importovat, váš tep během záznamu, aby ho neukládal dvakrát, a vzdálenost a spálenou energii, aby je živě zobrazoval na Apple Watch."
+            "value" : "Endurain čte vaše tréninky a jejich trasy, aby je mohl importovat, váš tep během záznamu, aby ho neukládal dvakrát, a vzdálenost a spálenou energii, aby je živě zobrazoval na Apple Watch. Pokud importujete denní zdravotní údaje, čte také vaše kroky, spánek, hmotnost, tělesný tuk a příjem vody a životní funkce během noci, aby je odesílal na váš server Endurain."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain læser dine træninger og deres ruter for at importere dem, din puls under optagelser uden at gemme den to gange, og distance og forbrændt energi for at vise dem live på Apple Watch."
+            "value" : "Endurain læser dine træninger og deres ruter for at importere dem, din puls under optagelser uden at gemme den to gange, og distance og forbrændt energi for at vise dem live på Apple Watch. Hvis du importerer daglige sundhedsdata, læser den også dine skridt, søvn, vægt, fedtprocent og væskeindtag samt nattens vitale tegn for at sende dem til din Endurain-server."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain liest deine Trainings und deren Routen, um sie zu importieren, deine Herzfrequenz während einer Aufzeichnung, ohne sie doppelt zu speichern, sowie Distanz und verbrannte Energie, um sie live auf der Apple Watch anzuzeigen."
+            "value" : "Endurain liest deine Trainings und deren Routen, um sie zu importieren, deine Herzfrequenz während einer Aufzeichnung, ohne sie doppelt zu speichern, sowie Distanz und verbrannte Energie, um sie live auf der Apple Watch anzuzeigen. Wenn du tägliche Gesundheitsdaten importierst, liest Endurain auch Schritte, Schlaf, Gewicht, Körperfett und Wasser sowie die Vitalwerte deiner Nächte, um sie an deinen Endurain-Server zu senden."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Endurain διαβάζει τις προπονήσεις σας και τις διαδρομές τους για να τις εισάγει, τον καρδιακό σας ρυθμό κατά την καταγραφή χωρίς να τον αποθηκεύει δύο φορές, και την απόσταση και την ενέργεια που καίτε για να τις εμφανίζει ζωντανά στο Apple Watch."
+            "value" : "Το Endurain διαβάζει τις προπονήσεις σας και τις διαδρομές τους για να τις εισάγει, τον καρδιακό σας ρυθμό κατά την καταγραφή χωρίς να τον αποθηκεύει δύο φορές, και την απόσταση και την ενέργεια που καίτε για να τις εμφανίζει ζωντανά στο Apple Watch. Αν εισάγετε ημερήσια δεδομένα υγείας, διαβάζει επίσης τα βήματα, τον ύπνο, το βάρος, το σωματικό λίπος και το νερό σας, καθώς και τα ζωτικά σημεία κάθε νύχτας, για να τα στέλνει στον διακομιστή Endurain σας."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain reads your workouts and their routes to import them, your heart rate during recordings without saving it twice, and distance and energy burned to show them live on Apple Watch."
+            "value" : "Endurain reads your workouts and their routes to import them, your heart rate during recordings without saving it twice, and distance and energy burned to show them live on Apple Watch. If you import daily health data, it also reads your steps, sleep, weight, body fat and water, and the vital signs of your nights, to send them to your Endurain server."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain lee tus entrenamientos y sus rutas para importarlos, tu frecuencia cardíaca durante las grabaciones sin guardarla dos veces, y la distancia y la energía quemada para mostrarlas en directo en el Apple Watch."
+            "value" : "Endurain lee tus entrenamientos y sus rutas para importarlos, tu frecuencia cardíaca durante las grabaciones sin guardarla dos veces, y la distancia y la energía quemada para mostrarlas en directo en el Apple Watch. Si importas datos de salud diarios, también lee tus pasos, sueño, peso, grasa corporal y agua, y las constantes vitales de tus noches, para enviarlos a tu servidor de Endurain."
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain loeb teie treeninguid ja nende marsruute, et neid importida, teie pulssi salvestamise ajal, et seda topelt mitte salvestada, ning vahemaad ja kulutatud energiat, et neid Apple Watchis reaalajas näidata."
+            "value" : "Endurain loeb teie treeninguid ja nende marsruute, et neid importida, teie pulssi salvestamise ajal, et seda topelt mitte salvestada, ning vahemaad ja kulutatud energiat, et neid Apple Watchis reaalajas näidata. Kui impordite igapäevaseid terviseandmeid, loeb see ka teie samme, und, kehakaalu, keharasva ja joodud vett ning öiseid elulisi näitajaid, et saata need teie Endurain'i serverisse."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain lukee harjoituksesi ja niiden reitit tuodakseen ne, sykkeesi tallennuksen aikana tallentamatta sitä kahdesti sekä matkan ja kulutetun energian näyttääkseen ne reaaliajassa Apple Watchissa."
+            "value" : "Endurain lukee harjoituksesi ja niiden reitit tuodakseen ne, sykkeesi tallennuksen aikana tallentamatta sitä kahdesti sekä matkan ja kulutetun energian näyttääkseen ne reaaliajassa Apple Watchissa. Jos tuot päivittäisiä terveystietoja, se lukee myös askeleesi, unesi, painosi, kehon rasvan ja juodun veden sekä öiden elintoiminnot lähettääkseen ne Endurain-palvelimellesi."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain lit vos entraînements et leurs itinéraires pour les importer, votre fréquence cardiaque pendant un enregistrement sans la sauvegarder deux fois, ainsi que la distance et l’énergie dépensée pour les afficher en direct sur l’Apple Watch."
+            "value" : "Endurain lit vos entraînements et leurs itinéraires pour les importer, votre fréquence cardiaque pendant un enregistrement sans la sauvegarder deux fois, ainsi que la distance et l’énergie dépensée pour les afficher en direct sur l’Apple Watch. Si vous importez les données de santé quotidiennes, l’app lit aussi vos pas, votre sommeil, votre poids, votre masse grasse et votre eau, ainsi que les signes vitaux de vos nuits, pour les envoyer à votre serveur Endurain."
           }
         },
         "gl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain le os teus adestramentos e as súas rutas para importalos, a túa frecuencia cardíaca durante as gravacións sen gardala dúas veces, e a distancia e a enerxía queimada para amosalas en directo no Apple Watch."
+            "value" : "Endurain le os teus adestramentos e as súas rutas para importalos, a túa frecuencia cardíaca durante as gravacións sen gardala dúas veces, e a distancia e a enerxía queimada para amosalas en directo no Apple Watch. Se importas datos de saúde diarios, tamén le os teus pasos, sono, peso, graxa corporal e auga, e as constantes vitais das túas noites, para envialos ao teu servidor de Endurain."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain čita vaše treninge i njihove rute kako bi ih uvezao, vaš puls tijekom snimanja kako ga ne bi spremio dvaput te udaljenost i potrošenu energiju kako bi ih prikazivao uživo na Apple Watchu."
+            "value" : "Endurain čita vaše treninge i njihove rute kako bi ih uvezao, vaš puls tijekom snimanja kako ga ne bi spremio dvaput te udaljenost i potrošenu energiju kako bi ih prikazivao uživo na Apple Watchu. Ako uvozite dnevne zdravstvene podatke, čita i vaše korake, san, težinu, tjelesnu masnoću i unos vode te vitalne znakove tijekom noći kako bi ih poslao na vaš Endurain poslužitelj."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az Endurain beolvassa az edzéseit és azok útvonalait az importáláshoz, a pulzusát rögzítés közben, hogy ne mentse kétszer, valamint a távolságot és az elégetett energiát, hogy élőben megjelenítse őket az Apple Watchon."
+            "value" : "Az Endurain beolvassa az edzéseit és azok útvonalait az importáláshoz, a pulzusát rögzítés közben, hogy ne mentse kétszer, valamint a távolságot és az elégetett energiát, hogy élőben megjelenítse őket az Apple Watchon. Ha napi egészségügyi adatokat importál, a lépéseit, alvását, testsúlyát, testzsírját és vízfogyasztását, valamint az éjszakák életjeleit is beolvassa, hogy elküldje őket az Endurain-szerverére."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain legge i tuoi allenamenti e i relativi percorsi per importarli, la tua frequenza cardiaca durante le registrazioni senza salvarla due volte, e la distanza e l'energia bruciata per mostrarle in tempo reale su Apple Watch."
+            "value" : "Endurain legge i tuoi allenamenti e i relativi percorsi per importarli, la tua frequenza cardiaca durante le registrazioni senza salvarla due volte, e la distanza e l'energia bruciata per mostrarle in tempo reale su Apple Watch. Se importi i dati di salute giornalieri, legge anche passi, sonno, peso, grasso corporeo e acqua, e i parametri vitali delle tue notti, per inviarli al tuo server Endurain."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain nuskaito jūsų treniruotes ir jų maršrutus, kad juos importuotų, jūsų pulsą įrašymo metu, kad neišsaugotų jo du kartus, ir atstumą bei sudegintą energiją, kad rodytų juos tiesiogiai Apple Watch."
+            "value" : "Endurain nuskaito jūsų treniruotes ir jų maršrutus, kad juos importuotų, jūsų pulsą įrašymo metu, kad neišsaugotų jo du kartus, ir atstumą bei sudegintą energiją, kad rodytų juos tiesiogiai Apple Watch. Jei importuojate kasdienius sveikatos duomenis, taip pat nuskaito jūsų žingsnius, miegą, svorį, kūno riebalus ir išgertą vandenį bei nakties gyvybinius rodiklius, kad išsiųstų juos į jūsų Endurain serverį."
           }
         },
         "lv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain nolasa jūsu treniņus un to maršrutus, lai tos importētu, jūsu pulsu ierakstīšanas laikā, lai to nesaglabātu divreiz, kā arī attālumu un patērēto enerģiju, lai tos rādītu reāllaikā Apple Watch."
+            "value" : "Endurain nolasa jūsu treniņus un to maršrutus, lai tos importētu, jūsu pulsu ierakstīšanas laikā, lai to nesaglabātu divreiz, kā arī attālumu un patērēto enerģiju, lai tos rādītu reāllaikā Apple Watch. Ja importējat ikdienas veselības datus, tā nolasa arī jūsu soļus, miegu, svaru, ķermeņa taukus un izdzerto ūdeni, kā arī nakts dzīvības rādītājus, lai tos nosūtītu uz jūsu Endurain serveri."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain leser treningene dine og rutene deres for å importere dem, pulsen din under opptak uten å lagre den to ganger, og distanse og forbrent energi for å vise dem live på Apple Watch."
+            "value" : "Endurain leser treningene dine og rutene deres for å importere dem, pulsen din under opptak uten å lagre den to ganger, og distanse og forbrent energi for å vise dem live på Apple Watch. Hvis du importerer daglige helsedata, leser den også skritt, søvn, vekt, kroppsfett og vann, og nattens vitale tegn, for å sende dem til Endurain-serveren din."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain leest je trainingen en hun routes om ze te importeren, je hartslag tijdens een opname zonder die dubbel op te slaan, en afstand en verbrande energie om ze live op je Apple Watch te tonen."
+            "value" : "Endurain leest je trainingen en hun routes om ze te importeren, je hartslag tijdens een opname zonder die dubbel op te slaan, en afstand en verbrande energie om ze live op je Apple Watch te tonen. Als je dagelijkse gezondheidsgegevens importeert, leest de app ook je stappen, slaap, gewicht, lichaamsvet en water, en de vitale functies van je nachten, om ze naar je Endurain-server te sturen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain odczytuje Twoje treningi i ich trasy, aby je importować, Twoje tętno podczas nagrywania, aby nie zapisywać go dwukrotnie, oraz dystans i spaloną energię, aby pokazywać je na żywo na Apple Watch."
+            "value" : "Endurain odczytuje Twoje treningi i ich trasy, aby je importować, Twoje tętno podczas nagrywania, aby nie zapisywać go dwukrotnie, oraz dystans i spaloną energię, aby pokazywać je na żywo na Apple Watch. Jeśli importujesz codzienne dane o zdrowiu, odczytuje też Twoje kroki, sen, masę ciała, tkankę tłuszczową i wypitą wodę oraz parametry życiowe w nocy, aby wysyłać je na Twój serwer Endurain."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Endurain lê os seus treinos e os respetivos percursos para os importar, a sua frequência cardíaca durante as gravações sem a guardar duas vezes, e a distância e a energia gasta para as mostrar em tempo real no Apple Watch."
+            "value" : "O Endurain lê os seus treinos e os respetivos percursos para os importar, a sua frequência cardíaca durante as gravações sem a guardar duas vezes, e a distância e a energia gasta para as mostrar em tempo real no Apple Watch. Se importar dados de saúde diários, lê também os seus passos, sono, peso, gordura corporal e água, e os sinais vitais das suas noites, para os enviar para o seu servidor Endurain."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Endurain lê os seus treinos e os respetivos percursos para os importar, a sua frequência cardíaca durante as gravações sem a guardar duas vezes, e a distância e a energia gasta para as mostrar em tempo real no Apple Watch."
+            "value" : "O Endurain lê os seus treinos e os respetivos percursos para os importar, a sua frequência cardíaca durante as gravações sem a guardar duas vezes, e a distância e a energia gasta para as mostrar em tempo real no Apple Watch. Se importar dados de saúde diários, lê também os seus passos, sono, peso, gordura corporal e água, e os sinais vitais das suas noites, para os enviar para o seu servidor Endurain."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain citește antrenamentele și traseele lor pentru a le importa, ritmul cardiac în timpul înregistrărilor fără a-l salva de două ori, precum și distanța și energia consumată pentru a le afișa în timp real pe Apple Watch."
+            "value" : "Endurain citește antrenamentele și traseele lor pentru a le importa, ritmul cardiac în timpul înregistrărilor fără a-l salva de două ori, precum și distanța și energia consumată pentru a le afișa în timp real pe Apple Watch. Dacă importați date zilnice de sănătate, citește și pașii, somnul, greutatea, grăsimea corporală și consumul de apă, precum și semnele vitale din timpul nopților, pentru a le trimite la serverul dvs. Endurain."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain číta vaše tréningy a ich trasy, aby ich mohol importovať, váš tep počas záznamu, aby ho neukladal dvakrát, a vzdialenosť a spálenú energiu, aby ich naživo zobrazoval na Apple Watch."
+            "value" : "Endurain číta vaše tréningy a ich trasy, aby ich mohol importovať, váš tep počas záznamu, aby ho neukladal dvakrát, a vzdialenosť a spálenú energiu, aby ich naživo zobrazoval na Apple Watch. Ak importujete denné zdravotné údaje, číta aj vaše kroky, spánok, hmotnosť, telesný tuk a príjem vody a životné funkcie počas noci, aby ich odosielal na váš server Endurain."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain bere vaše vadbe in njihove poti, da jih uvozi, vaš srčni utrip med snemanjem, da ga ne shrani dvakrat, ter razdaljo in porabljeno energijo, da ju prikaže v živo na uri Apple Watch."
+            "value" : "Endurain bere vaše vadbe in njihove poti, da jih uvozi, vaš srčni utrip med snemanjem, da ga ne shrani dvakrat, ter razdaljo in porabljeno energijo, da ju prikaže v živo na uri Apple Watch. Če uvažate dnevne zdravstvene podatke, bere tudi vaše korake, spanje, težo, telesno maščobo in popito vodo ter vitalne znake noči, da jih pošlje vašemu strežniku Endurain."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain чита ваше вежбе и њихове руте да би их увезао, ваш пулс током снимања да га не би сачувао двапут, као и раздаљину и потрошену енергију да би их приказивао уживо на Apple Watch уређају."
+            "value" : "Endurain чита ваше вежбе и њихове руте да би их увезао, ваш пулс током снимања да га не би сачувао двапут, као и раздаљину и потрошену енергију да би их приказивао уживо на Apple Watch уређају. Ако увозите дневне здравствене податке, чита и ваше кораке, сан, тежину, телесну масноћу и унос воде, као и виталне знаке током ноћи, да би их послао на ваш Endurain сервер."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain läser dina träningspass och deras rutter för att importera dem, din puls under inspelningar utan att spara den två gånger, och sträcka och förbränd energi för att visa dem i realtid på Apple Watch."
+            "value" : "Endurain läser dina träningspass och deras rutter för att importera dem, din puls under inspelningar utan att spara den två gånger, och sträcka och förbränd energi för att visa dem i realtid på Apple Watch. Om du importerar dagliga hälsodata läser den även dina steg, din sömn, din vikt, ditt kroppsfett och ditt vattenintag samt nätternas vitalparametrar för att skicka dem till din Endurain-server."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain; antrenmanlarınızı ve rotalarını içe aktarmak için, nabzınızı kayıt sırasında iki kez kaydetmeden kullanmak için, mesafeyi ve yakılan enerjiyi de Apple Watch’ta canlı göstermek için okur."
+            "value" : "Endurain; antrenmanlarınızı ve rotalarını içe aktarmak için, nabzınızı kayıt sırasında iki kez kaydetmeden kullanmak için, mesafeyi ve yakılan enerjiyi de Apple Watch’ta canlı göstermek için okur. Günlük sağlık verilerini içe aktarırsanız adımlarınızı, uykunuzu, kilonuzu, vücut yağınızı ve içtiğiniz suyu, ayrıca gecelerinizin yaşamsal bulgularını da Endurain sunucunuza göndermek için okur."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain зчитує ваші тренування та їхні маршрути, щоб імпортувати їх, ваш пульс під час запису, щоб не зберігати його двічі, а також відстань і спалену енергію, щоб показувати їх наживо на Apple Watch."
+            "value" : "Endurain зчитує ваші тренування та їхні маршрути, щоб імпортувати їх, ваш пульс під час запису, щоб не зберігати його двічі, а також відстань і спалену енергію, щоб показувати їх наживо на Apple Watch. Якщо ви імпортуєте щоденні дані про здоров’я, застосунок також зчитує ваші кроки, сон, вагу, жир у тілі та випиту воду, а також життєві показники вночі, щоб надсилати їх на ваш сервер Endurain."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain 会读取你的体能训练及其路线以便导入，在记录期间读取你的心率且不会重复保存，并读取距离和消耗的能量以在 Apple Watch 上实时显示。"
+            "value" : "Endurain 会读取你的体能训练及其路线以便导入，在记录期间读取你的心率且不会重复保存，并读取距离和消耗的能量以在 Apple Watch 上实时显示。如果你导入每日健康数据，它还会读取你的步数、睡眠、体重、体脂和饮水量，以及夜间的生命体征，并发送到你的 Endurain 服务器。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain 會讀取你的體能訓練及其路線以便匯入，在記錄期間讀取你的心率且不會重複儲存，並讀取距離和消耗的能量以在 Apple Watch 上即時顯示。"
+            "value" : "Endurain 會讀取你的體能訓練及其路線以便匯入，在記錄期間讀取你的心率且不會重複儲存，並讀取距離和消耗的能量以在 Apple Watch 上即時顯示。如果你匯入每日健康資料，它還會讀取你的步數、睡眠、體重、體脂和飲水量，以及夜間的生命徵象，並傳送到你的 Endurain 伺服器。"
           }
         }
       }

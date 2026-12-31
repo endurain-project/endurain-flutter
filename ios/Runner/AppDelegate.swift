@@ -26,6 +26,10 @@ import os
   private var healthWorkoutChangesChannel: HealthWorkoutChangesChannel?
   private var healthWorkoutSaveChannel: HealthWorkoutSaveChannel?
 
+  /// Strong reference so the import's reader of daily health data stays
+  /// registered.
+  private var healthDailyDataChannel: HealthDailyDataChannel?
+
   /// Strong reference so the app's engine keeps running background health
   /// imports.
   private var healthBackgroundSyncChannel: HealthBackgroundSyncChannel?
@@ -153,14 +157,21 @@ import os
       channel.register(with: registrar.messenger())
       healthWorkoutSaveChannel = channel
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(
+      forPlugin: "EndurainHealthDailyDataChannel"
+    ) {
+      let channel = HealthDailyDataChannel()
+      channel.register(with: registrar.messenger())
+      healthDailyDataChannel = channel
+    }
     if let healthSync = healthBackgroundSync,
       let registrar = engineBridge.pluginRegistry.registrar(
         forPlugin: "EndurainHealthBackgroundSyncChannel"
       )
     {
       let channel = HealthBackgroundSyncChannel(
-        setScheduled: { [weak healthSync] scheduled in
-          try await healthSync?.setScheduled(scheduled)
+        setScheduled: { [weak healthSync] imports in
+          try await healthSync?.setScheduled(imports)
         },
         scheduleRecheck: { [weak healthSync] date in
           try healthSync?.scheduleRecheck(at: date)

@@ -4,6 +4,7 @@ import 'package:endurain/features/settings/controllers/measurement_system_contro
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:endurain/shared/layout/readable_content.dart';
+import 'package:endurain/shared/state/measurement_system_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Lets the user pick the unit system used to display distances, speeds,
@@ -22,11 +23,7 @@ class UnitsSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final measurement = controller;
-    // The device locale (with region), not the app's resolved language-only
-    // locale (the same value as `ActivityStatsFormatterScope.deviceLocale`).
-    final deviceDefault = measurement.deviceDefault(
-      View.of(context).platformDispatcher.locale,
-    );
+    final deviceDefault = measurement.deviceDefault(context.deviceLocale);
 
     return AdaptiveScaffold(
       title: l10n.unitsTitle,

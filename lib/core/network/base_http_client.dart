@@ -62,6 +62,8 @@ Object asTransportFailure(Object error) {
 /// error) is recorded to [DiagnosticsRecorder] by endpoint template only
 /// (see `diagnosticEndpoint`).
 class BaseHttpClient {
+  static const Set<String> _methods = {'GET', 'POST', 'PUT', 'PATCH', 'DELETE'};
+
   BaseHttpClient({
     http.Client? httpClient,
     Duration? timeout,
@@ -120,7 +122,7 @@ class BaseHttpClient {
     Map<String, String>? extraHeaders,
     Object? body,
   }) {
-    if (method != 'GET' && method != 'POST' && method != 'PATCH') {
+    if (!_methods.contains(method)) {
       throw AppException(AppErrorCode.unsupportedHttpMethod, details: method);
     }
     final abort = Completer<void>();

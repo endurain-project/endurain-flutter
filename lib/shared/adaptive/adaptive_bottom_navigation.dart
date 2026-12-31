@@ -39,12 +39,18 @@ class AdaptiveBottomNavigation extends StatefulWidget {
 class _AdaptiveBottomNavigationState extends State<AdaptiveBottomNavigation> {
   int _currentIndex = 0;
 
+  /// The tabs opened so far. A tab is built when it is first opened and kept
+  /// from then on, as CupertinoTabScaffold does, so what a tab loads waits
+  /// until someone looks at it.
+  late final Set<String> _openedTabs = {widget.tabs[_currentIndex].routeName};
+
   void _select(int index) {
     if (index == _currentIndex) {
       return;
     }
     setState(() {
       _currentIndex = index;
+      _openedTabs.add(widget.tabs[index].routeName);
     });
     widget.onTabChanged?.call(widget.tabs[index].routeName);
   }
@@ -86,7 +92,9 @@ class _AdaptiveBottomNavigationState extends State<AdaptiveBottomNavigation> {
             TickerMode(
               key: PageStorageKey(tab.routeName),
               enabled: index == _currentIndex,
-              child: tab.builder(context),
+              child: _openedTabs.contains(tab.routeName)
+                  ? tab.builder(context)
+                  : const SizedBox.shrink(),
             ),
         ],
       ),

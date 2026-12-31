@@ -10,11 +10,15 @@ class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
     required this.mapTab,
+    required this.healthTab,
     required this.settingsTab,
   });
 
   /// Builds the record tab's screen: the map with the recording UI.
   final WidgetBuilder mapTab;
+
+  /// Builds the health tab's screen: the user's health records.
+  final WidgetBuilder healthTab;
 
   /// Builds the settings tab's screen.
   final WidgetBuilder settingsTab;
@@ -35,6 +39,13 @@ class AppBottomNav extends StatelessWidget {
           materialIcon: Icons.radio_button_checked,
           cupertinoIcon: CupertinoIcons.largecircle_fill_circle,
           builder: mapTab,
+        ),
+        AdaptiveTab(
+          routeName: AppRoutes.health,
+          label: l10n.healthTab,
+          materialIcon: Icons.monitor_heart,
+          cupertinoIcon: CupertinoIcons.heart_fill,
+          builder: healthTab,
         ),
         AdaptiveTab(
           routeName: AppRoutes.settings,

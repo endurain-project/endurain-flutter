@@ -18,21 +18,22 @@ final class HealthBackgroundSyncChannel {
     static let listenMethod = "listen"
     static let runMethod = "run"
     static let reportFinishedMethod = "reportFinished"
-    static let scheduledArgument = "scheduled"
+    static let workoutsArgument = "workouts"
+    static let dailyDataArgument = "dailyData"
     static let succeededArgument = "succeeded"
     /// Milliseconds since the Unix epoch.
     static let atArgument = "at"
     static let invalidArgumentsError = "invalid_arguments"
     static let scheduleFailedError = "schedule_failed"
 
-    private let setScheduled: @MainActor (Bool) async throws -> Void
+    private let setScheduled: @MainActor (HealthBackgroundImports) async throws -> Void
     private let scheduleRecheck: @MainActor (Date) throws -> Void
     private let onListen: @MainActor (HealthBackgroundSyncChannel) -> Void
     private let onFinished: @MainActor (Bool) -> Void
     private var channel: FlutterMethodChannel?
 
     init(
-        setScheduled: @escaping @MainActor (Bool) async throws -> Void,
+        setScheduled: @escaping @MainActor (HealthBackgroundImports) async throws -> Void,
         scheduleRecheck: @escaping @MainActor (Date) throws -> Void,
         onListen: @escaping @MainActor (HealthBackgroundSyncChannel) -> Void,
         onFinished: @escaping @MainActor (Bool) -> Void
@@ -60,13 +61,19 @@ final class HealthBackgroundSyncChannel {
         let arguments = call.arguments as? [String: Any]
         switch call.method {
         case Self.setScheduledMethod:
-            guard let scheduled = arguments?[Self.scheduledArgument] as? Bool else {
-                result(Self.invalidArguments(Self.scheduledArgument, type: "a boolean"))
+            guard let workouts = arguments?[Self.workoutsArgument] as? Bool else {
+                result(Self.invalidArguments(Self.workoutsArgument, type: "a boolean"))
+                return
+            }
+            guard let dailyData = arguments?[Self.dailyDataArgument] as? Bool else {
+                result(Self.invalidArguments(Self.dailyDataArgument, type: "a boolean"))
                 return
             }
             Task {
                 do {
-                    try await setScheduled(scheduled)
+                    try await setScheduled(
+                        HealthBackgroundImports(workouts: workouts, dailyData: dailyData)
+                    )
                     result(nil)
                 } catch {
                     result(FlutterError(

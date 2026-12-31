@@ -47,7 +47,7 @@ class FakeEndurainServer {
   Object? _bodyFor(String path) {
     if (path.endsWith('/about')) {
       // The app refuses a server older than it supports.
-      return {'name': 'Endurain API', 'version': 'v0.22.0'};
+      return {'name': 'Endurain API', 'version': 'v2027.1.0'};
     }
     if (path.endsWith('/public/server-settings')) {
       return {'sso_enabled': false, 'local_login_enabled': true};

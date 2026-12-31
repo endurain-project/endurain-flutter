@@ -252,6 +252,14 @@ class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
                   subtitle: l10n.healthSyncSettingsSubtitle,
                   destination: widget.destinations.healthSync,
                 ),
+              if (widget.healthSyncEnabled && !widget.isGuest)
+                _SettingsNavTile(
+                  materialIcon: Icons.bedtime_outlined,
+                  cupertinoIcon: CupertinoIcons.moon,
+                  title: l10n.healthDataTitle,
+                  subtitle: l10n.healthDataSettingsSubtitle,
+                  destination: widget.destinations.dailyHealthData,
+                ),
             ],
           ),
           const SizedBox(height: UIConstants.paddingStandard),

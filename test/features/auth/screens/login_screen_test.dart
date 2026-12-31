@@ -663,7 +663,7 @@ LoginController _controller({
         ),
         client: BaseHttpClient(
           httpClient: MockClient(
-            (request) async => http.Response('{"version":"v0.22.0"}', 200),
+            (request) async => http.Response('{"version":"v2027.1.0"}', 200),
           ),
         ),
       ),

@@ -9,7 +9,8 @@
     <string name="activity_recording_alert_channel_name">Ierakstīšanas brīdinājumi</string>
     <string name="activity_recording_alert_channel_description">Tiek rādīts, kad ierakstīšana apstājas, kamēr Endurain darbojas fonā.</string>
     <string name="health_rationale_title">Endurain veselības dati</string>
-    <string name="health_rationale_usage">Endurain nolasa treniņus, maršrutus, pulsu un attālumu tikai, lai importētu aktivitātes: atlasītās un, ja ieslēgta automātiskā importēšana, jaunās fonā.</string>
+    <string name="health_rationale_usage">Endurain nolasa treniņus, maršrutus, pulsu un attālumu, lai importētu aktivitātes: atlasītās un, ja ieslēgta automātiskā importēšana, jaunās fonā.</string>
+    <string name="health_rationale_daily">Ja iestatāt ikdienas veselības datu importēšanu, Endurain nolasa arī jūsu soļus, miegu, svaru, ķermeņa taukus, ķermeņa ūdeni un izdzerto ūdeni, kā arī par katru nakti pulsu, pulsu miera stāvoklī, sirds ritma mainīgumu, skābekli asinīs, elpošanas ātrumu un ādas temperatūru. Jūsu izvēlētie dati tiek sūtīti tikai uz Endurain serveri, ar kuru izveidojat savienojumu.</string>
     <string name="health_rationale_write">Endurain arī ieraksta jūsu ierakstītos treniņus ar maršrutu, attālumu un sirdsdarbību Health Connect. To var izslēgt lietotnes iestatījumos.</string>
     <string name="health_rationale_storage">Atlasīto maršrutu dati tiek glabāti šajā ierīcē un augšupielādēti tikai Endurain serverī, ar kuru izveidojat savienojumu.</string>
     <string name="health_rationale_privacy_policy">Privātuma politika</string>

@@ -45,9 +45,12 @@ class HealthBackgroundSyncChannel(
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             METHOD_SET_SCHEDULED -> {
-                val scheduled = call.argument<Boolean>(ARG_SCHEDULED)
-                    ?: return result.invalidArguments(ARG_SCHEDULED)
-                setScheduled(scheduled)
+                val workouts = call.argument<Boolean>(ARG_WORKOUTS)
+                    ?: return result.invalidArguments(ARG_WORKOUTS)
+                val dailyData = call.argument<Boolean>(ARG_DAILY_DATA)
+                    ?: return result.invalidArguments(ARG_DAILY_DATA)
+                // One periodic work serves both imports.
+                setScheduled(workouts || dailyData)
                 result.success(null)
             }
             METHOD_LISTEN -> {
@@ -103,7 +106,8 @@ class HealthBackgroundSyncChannel(
         const val METHOD_LISTEN = "listen"
         const val METHOD_RUN = "run"
         const val METHOD_REPORT_FINISHED = "reportFinished"
-        const val ARG_SCHEDULED = "scheduled"
+        const val ARG_WORKOUTS = "workouts"
+        const val ARG_DAILY_DATA = "dailyData"
         const val ARG_SUCCEEDED = "succeeded"
         const val ERROR_INVALID_ARGUMENTS = "invalid_arguments"
     }

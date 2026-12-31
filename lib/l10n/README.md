@@ -60,12 +60,21 @@ Used by: `features/health/`
 - Health access, import range, selection, and import status messages
 - Starts at the `@@healthSection` marker; it has no `=== ... ===` header
 
-### 8. **SENSORS**
+### 8. **HEALTH TAB**
+Used by: `features/health_records/`
+- Names of the metrics, their charts, days, nights and fasts
+- Logging, targets, and the order and names of the sources
+
+### 9. **DAILY HEALTH DATA IMPORT**
+Used by: `features/health/screens/daily_health_data_screen.dart`
+- Setup, import progress, imported days, and what is not allowed
+
+### 10. **SENSORS**
 Used by: `features/sensors/`
 - Bluetooth sensor pairing, connection status, and live measurement labels
 
-### 9. **UNITS**
-Used by: `core/models/measurement_system.dart`, `features/activity/services/activity_stats_formatter.dart`
+### 11. **UNITS**
+Used by: `core/models/measurement_system.dart`, `core/utils/health_value_formatter.dart`, `features/activity/services/activity_stats_formatter.dart`
 - Metric and imperial unit formats (unitMeter and related keys)
 
 ## Adding New Translations

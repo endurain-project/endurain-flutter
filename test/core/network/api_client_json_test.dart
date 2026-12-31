@@ -13,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import '../../helpers/signed_in_api_client.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -190,6 +192,92 @@ void main() {
         ]);
       },
     );
+
+    test('postJsonObject names the request and its precondition', () async {
+      final requests = <http.Request>[];
+      final client = await signedInApiClient((request) async {
+        requests.add(request);
+        return http.Response('{}', 201);
+      });
+
+      await client.postJsonObject(
+        '/api/v1/health/steps',
+        body: {'steps': 1},
+        idempotencyKey: 'key-1',
+        ifMatch: '"2"',
+        failureCode: AppErrorCode.healthRecordsSaveFailed,
+      );
+      await client.postJsonObject(
+        '/api/v1/health/steps',
+        failureCode: AppErrorCode.healthRecordsSaveFailed,
+      );
+
+      expect(requests.first.headers['Idempotency-Key'], '"key-1"');
+      expect(requests.first.headers['If-Match'], '"2"');
+      expect(requests.last.headers, isNot(contains('Idempotency-Key')));
+      expect(requests.last.headers, isNot(contains('If-Match')));
+    });
+
+    test('putJsonObject sends the body with its precondition', () async {
+      final requests = <http.Request>[];
+      final client = await signedInApiClient((request) async {
+        requests.add(request);
+        return http.Response('{"version":2}', 200);
+      });
+
+      final data = await client.putJsonObject(
+        '/api/v1/health/data-sources/priorities/steps',
+        body: {'data_source_ids': <String>[]},
+        ifMatch: '"1"',
+        failureCode: AppErrorCode.healthRecordsSaveFailed,
+      );
+
+      expect(data['version'], 2);
+      expect(requests.single.method, 'PUT');
+      expect(requests.single.headers['If-Match'], '"1"');
+      expect(jsonDecode(requests.single.body), {'data_source_ids': <String>[]});
+    });
+
+    test('delete takes an answer without a body', () async {
+      final requests = <http.Request>[];
+      final client = await signedInApiClient((request) async {
+        requests.add(request);
+        return http.Response('', 204);
+      });
+
+      await client.delete(
+        '/api/v1/health/steps/7',
+        ifMatch: '"1"',
+        failureCode: AppErrorCode.healthRecordsSaveFailed,
+      );
+
+      expect(requests.single.method, 'DELETE');
+      expect(requests.single.headers['If-Match'], '"1"');
+      expect(requests.single.body, isEmpty);
+    });
+
+    test('delete reports the status of a refusal', () async {
+      final client = await signedInApiClient(
+        (_) async => http.Response('{"detail":"stale"}', 412),
+      );
+
+      await expectLater(
+        client.delete(
+          '/api/v1/health/steps/7',
+          ifMatch: '"1"',
+          failureCode: AppErrorCode.healthRecordsSaveFailed,
+        ),
+        throwsA(
+          isA<AppException>()
+              .having(
+                (e) => e.code,
+                'code',
+                AppErrorCode.healthRecordsSaveFailed,
+              )
+              .having((e) => e.statusCode, 'statusCode', 412),
+        ),
+      );
+    });
 
     test('patchJsonObject reports the status of a refused edit', () async {
       final storage = SecureStorageService();

@@ -9,7 +9,8 @@
     <string name="activity_recording_alert_channel_name">Alerte de înregistrare</string>
     <string name="activity_recording_alert_channel_description">Afișată când o înregistrare se oprește în timp ce Endurain rulează în fundal.</string>
     <string name="health_rationale_title">Datele de sănătate Endurain</string>
-    <string name="health_rationale_usage">Endurain citește antrenamente, trasee, ritm cardiac și distanță doar pentru a importa activități: cele selectate și, cu importul automat activat, cele noi în fundal.</string>
+    <string name="health_rationale_usage">Endurain citește antrenamente, trasee, ritm cardiac și distanță pentru a importa activități: cele selectate și, cu importul automat activat, cele noi în fundal.</string>
+    <string name="health_rationale_daily">Dacă configurați importul datelor zilnice de sănătate, Endurain citește și pașii, somnul, greutatea, grăsimea corporală, apa din corp și consumul de apă, iar pentru fiecare noapte ritmul cardiac, ritmul cardiac în repaus, variabilitatea ritmului cardiac, oxigenul din sânge, frecvența respiratorie și temperatura pielii. Datele alese sunt trimise doar la serverul Endurain la care vă conectați.</string>
     <string name="health_rationale_write">Endurain scrie și în Health Connect antrenamentele pe care le înregistrați, cu traseul, distanța și pulsul. Puteți dezactiva acest lucru din setările aplicației.</string>
     <string name="health_rationale_storage">Datele traseelor selectate sunt stocate pe acest dispozitiv și încărcate doar pe serverul Endurain la care vă conectați.</string>
     <string name="health_rationale_privacy_policy">Politica de confidențialitate</string>

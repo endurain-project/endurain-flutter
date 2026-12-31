@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- A new Health tab, between Record and Settings, brings the health data of your Endurain server to the app and sends the data of Apple Health or Health Connect to it.
+  - **See your data:** sleep, resting heart rate, heart rate variability, weight, steps, water, fasting and bowel movements. Each has a list of its days or entries and, except for fasting, a chart of the last 7, 30 or 90 days, the last year or everything. A night opens with its sleep stages and what was measured during it. On a tablet or an unfolded phone the metric opens beside the overview. Weight, water and temperatures follow the units chosen in Settings.
+  - **Log it yourself:** add weight, steps, water, sleep, fasts and bowel movements for today or a past day, and change or delete what you logged. Water adds to the day's total with a tap, and a running fast can be completed, ended early or cancelled. Set targets with the flag on a metric's page.
+  - **Import it:** steps, sleep, weight and water from Apple Health or Health Connect, over the last 30 or 90 days, a year, or everything. Nights come with their stages, heart rate, heart rate variability, blood oxygen, breathing rate and skin temperature, as far as your device measured them. You see what your server does not have yet before you import, and afterwards what was imported, from which app, and any value the server refused. With automatic import on, new data follows when you open the app and, if allowed, in the background. Set it up from the Health tab or under Settings > Daily health data; the app asks for access only then, and the server may ask you to sign in once more first. Importing never changes your entries in Endurain or the data in Apple Health or Health Connect.
+  - **Choose the source:** when several apps or devices have a value for the same day, tap the day to see each of them and which one is used. The Sources page sets which comes first for steps, weight, water and sleep, and lets you name your sources.
+
+### Changed
+
+- The app now requires Endurain server v2027.1 or newer, which the Health tab needs. Signing in to an older server tells you to update it. If you are already signed in to one, a message says so, your recordings stay on the phone, and they upload once the server is updated. A server older than v0.22 must first be updated to v0.22, and finish the upgrade of its data, before it can go to v2027.1.
+
+### Fixed
+
+- On the iPhone, VoiceOver now says the name of the text fields in the app, such as "Server URL" when you sign in. It read only what was typed or the example text.
+- On the iPhone in dark mode, the workout import from Apple Health now shows its messages, such as the one when Apple Health cannot be read, in a readable color. They were black on black.
+
 ## [v0.15.2+33] - 2026-12-29
 
 ### Added

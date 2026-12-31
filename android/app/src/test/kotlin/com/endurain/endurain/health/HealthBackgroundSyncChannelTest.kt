@@ -25,18 +25,21 @@ class HealthBackgroundSyncChannelTest {
         CapturingResult().also { channel.onMethodCall(MethodCall(method, arguments), it) }
 
     @Test
-    fun schedulesAndCancelsTheTrigger() {
-        call("setScheduled", mapOf("scheduled" to true))
-        call("setScheduled", mapOf("scheduled" to false))
+    fun theTriggerRunsWhileEitherImportIsOn() {
+        call("setScheduled", mapOf("workouts" to true, "dailyData" to false))
+        call("setScheduled", mapOf("workouts" to false, "dailyData" to true))
+        call("setScheduled", mapOf("workouts" to false, "dailyData" to false))
 
-        assertEquals(listOf(true, false), scheduled)
+        assertEquals(listOf(true, true, false), scheduled)
     }
 
     @Test
     fun rejectsAMissingArgument() {
-        val result = call("setScheduled", emptyMap<String, Any>())
+        val none = call("setScheduled", emptyMap<String, Any>())
+        val one = call("setScheduled", mapOf("workouts" to true))
 
-        assertEquals("invalid_arguments", result.errorCode)
+        assertEquals("invalid_arguments", none.errorCode)
+        assertEquals("invalid_arguments", one.errorCode)
         assertTrue(scheduled.isEmpty())
     }
 

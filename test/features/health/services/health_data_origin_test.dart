@@ -1,4 +1,4 @@
-import 'package:endurain/features/health/services/health_workout_origin.dart';
+import 'package:endurain/features/health/services/health_data_origin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health/health.dart';
 
@@ -45,7 +45,7 @@ void main() {
     ]) {
       test('with $what is sent without its id and name', () {
         expect(
-          healthWorkoutOrigin(
+          healthDataOrigin(
             _point(
               sourceId: id,
               sourceName: 'Maria’s Apple Watch',
@@ -64,7 +64,7 @@ void main() {
     ]) {
       test('is not $id', () {
         expect(
-          healthWorkoutOrigin(
+          healthDataOrigin(
             _point(sourceId: id, sourceName: name, deviceModel: 'iPhone'),
           ),
           (app: id, name: name),
@@ -81,11 +81,11 @@ void main() {
       deviceModel: 'Galaxy Watch',
     );
 
-    expect(healthWorkoutOrigin(point), (
+    expect(healthDataOrigin(point), (
       app: 'com.sec.android.app.shealth',
       name: null,
     ));
-    expect(healthWorkoutOrigin(point, androidAppName: 'Samsung Health'), (
+    expect(healthDataOrigin(point, androidAppName: 'Samsung Health'), (
       app: 'com.sec.android.app.shealth',
       name: 'Samsung Health',
     ));
@@ -103,14 +103,14 @@ void main() {
       'com.${'a' * 252}',
     ]) {
       test('leaves out the origin for the id "${id.length} $id"', () {
-        expect(healthWorkoutOrigin(_point(sourceId: id)), isNull);
+        expect(healthDataOrigin(_point(sourceId: id)), isNull);
       });
     }
 
     test('keeps an id of the longest length', () {
       final id = 'com.${'a' * 251}';
 
-      expect(healthWorkoutOrigin(_point(sourceId: id))?.app, id);
+      expect(healthDataOrigin(_point(sourceId: id))?.app, id);
     });
 
     for (final (what, name) in [
@@ -125,7 +125,7 @@ void main() {
     ]) {
       test('leaves out only the name for $what', () {
         expect(
-          healthWorkoutOrigin(
+          healthDataOrigin(
             _point(sourceId: 'com.example.run', sourceName: name),
           ),
           (app: 'com.example.run', name: null),
@@ -137,9 +137,8 @@ void main() {
       final name = '🏃' * 100;
 
       expect(
-        healthWorkoutOrigin(
-          _point(sourceId: 'com.example.run', sourceName: name),
-        )?.name,
+        healthDataOrigin(_point(sourceId: 'com.example.run', sourceName: name))
+            ?.name,
         name,
       );
     });

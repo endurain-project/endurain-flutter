@@ -90,12 +90,14 @@ Set<String> _messageKeys(Map<String, dynamic> arb) {
   return arb.keys.where((key) => !key.startsWith('@')).toSet();
 }
 
-/// The set of ICU `{placeholder}` names referenced by a message. The app only
-/// uses simple placeholders (no plural/select), so a token scan is sufficient
-/// and, unlike reading `@`-metadata, works for lean translation catalogs.
+/// The set of placeholder names a message uses: `{name}` and the variable of
+/// `{name, plural, ...}`. The text of a plural branch, as in `one {Night}`, is
+/// none, also when it is a single word.
+///
+/// A token scan, unlike reading `@`-metadata, works for lean translation
+/// catalogs.
 Set<String> _tokens(String message) {
-  return RegExp(r'\{(\w+)\}')
-      .allMatches(message)
-      .map((match) => match.group(1)!)
-      .toSet();
+  return RegExp(
+    r'(?<!(?:^|[\s}])(?:zero|one|two|few|many|other|=\d+) *)\{(\w+)[,}]',
+  ).allMatches(message).map((match) => match.group(1)!).toSet();
 }

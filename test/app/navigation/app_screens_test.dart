@@ -8,8 +8,10 @@ import 'package:endurain/features/activity/screens/start_countdown_settings_scre
 import 'package:endurain/features/activity/widgets/activity_recording_overlay.dart';
 import 'package:endurain/features/activity/widgets/health_heart_rate_setting.dart';
 import 'package:endurain/features/auth/screens/login_screen.dart';
+import 'package:endurain/features/health/screens/daily_health_data_screen.dart';
 import 'package:endurain/features/health/screens/health_access_screen.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
+import 'package:endurain/features/health_records/screens/health_records_screen.dart';
 import 'package:endurain/features/map/screens/map_screen.dart';
 import 'package:endurain/features/map/screens/tile_server_settings_screen.dart';
 import 'package:endurain/features/sensors/screens/sensor_settings_screen.dart';
@@ -25,6 +27,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import '../../helpers/widget_test_app.dart';
+
 /// [AppScreens] is the composition point between the service graph and the
 /// screens. These tests build every screen (without pumping it) so a broken
 /// wiring, such as a missing dependency or a factory that throws, fails here
@@ -38,7 +42,7 @@ void main() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
     services = AppServices();
-    screens = AppScreens(services);
+    screens = AppScreens(services, signInAgain: () async {});
   });
 
   Future<BuildContext> contextOf(WidgetTester tester) async {
@@ -53,6 +57,30 @@ void main() {
     );
     return captured;
   }
+
+  testWidgets('the health tab wires its controller and the metric pages', (
+    tester,
+  ) async {
+    var signIns = 0;
+    await tester.pumpWidget(
+      TestMaterialApp(
+        child: Builder(
+          builder: (context) => screens.healthRecords(
+            context,
+            isGuest: true,
+            onSignIn: () => signIns++,
+          ),
+        ),
+      ),
+    );
+    final health = tester.widget<HealthRecordsScreen>(
+      find.byType(HealthRecordsScreen),
+    );
+    expect(health.controllers, same(services.healthRecords.controllers));
+    expect(health.unsupportedServerVersion, isNull);
+    health.onSignIn!();
+    expect(signIns, 1);
+  });
 
   testWidgets('the map tab wires the recording overlay and its history', (
     tester,
@@ -167,6 +195,24 @@ void main() {
     final deviceHealthController = deviceAccess.createHealthController!();
     addTearDown(deviceHealthController.dispose);
     expect(deviceAccess.healthAccess(context), isA<HealthAccessScreen>());
+  });
+
+  testWidgets('the import of daily health data can sign in again', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    var signIns = 0;
+    screens = AppScreens(services, signInAgain: () async => signIns++);
+
+    final settings =
+        screens.settings(context, isGuest: false) as SettingsScreen;
+    final import =
+        settings.destinations.dailyHealthData(context) as DailyHealthDataScreen;
+    final controller = import.createController!();
+    addTearDown(controller.dispose);
+    await import.onSignInAgain();
+
+    expect(signIns, 1);
   });
 
   testWidgets('a guest has a Health screen without the import', (tester) async {

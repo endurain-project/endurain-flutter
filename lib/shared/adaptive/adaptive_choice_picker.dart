@@ -3,6 +3,7 @@ import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/shared/adaptive/adaptive_list_section.dart';
 import 'package:endurain/shared/adaptive/adaptive_selectable_list_tile.dart';
+import 'package:endurain/shared/adaptive/adaptive_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One selectable entry of [showAdaptiveChoicePicker].
@@ -40,24 +41,14 @@ Future<T?> showAdaptiveChoicePicker<T>({
   T? selected,
 }) {
   if (choices.any((choice) => choice.sectionTitle != null)) {
-    final sheet = _SectionedChoiceSheet<T>(
-      title: title,
-      choices: choices,
-      selected: selected,
-      cancelLabel: cancelLabel,
-    );
-    if (PlatformUtils.isApplePlatform) {
-      return showCupertinoModalPopup<T>(
-        context: context,
-        builder: (_) => sheet,
-      );
-    }
-    return showModalBottomSheet<T>(
+    return showAdaptiveSheet<T>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) => sheet,
+      builder: (_) => _SectionedChoiceSheet<T>(
+        title: title,
+        choices: choices,
+        selected: selected,
+        cancelLabel: cancelLabel,
+      ),
     );
   }
   if (PlatformUtils.isApplePlatform) {
@@ -130,96 +121,35 @@ class _SectionedChoiceSheet<T> extends StatelessWidget {
   final T? selected;
   final String cancelLabel;
 
-  /// The share of the screen height the sheet takes.
-  static const double _heightFactor = 0.85;
-
   @override
   Widget build(BuildContext context) {
-    final isApple = PlatformUtils.isApplePlatform;
-    final list = ListView(
-      padding: const EdgeInsets.fromLTRB(
-        UIConstants.paddingStandard,
-        0,
-        UIConstants.paddingStandard,
-        UIConstants.paddingStandard,
-      ),
-      children: [
-        for (final section in _sections())
-          Padding(
-            padding: const EdgeInsets.only(bottom: UIConstants.paddingMedium),
-            child: AdaptiveListSection(
-              header: section.key,
-              children: [
-                for (final choice in section.value)
-                  AdaptiveSelectableListTile(
-                    title: choice.label,
-                    selected: choice.value == selected,
-                    onTap: () => Navigator.pop(context, choice.value),
-                  ),
-              ],
-            ),
-          ),
-      ],
-    );
-    if (!isApple) {
-      return FractionallySizedBox(
-        heightFactor: _heightFactor,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+    return AdaptiveSheet(
+      title: title,
+      closeLabel: cancelLabel,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          UIConstants.paddingStandard,
+          0,
+          UIConstants.paddingStandard,
+          UIConstants.paddingStandard,
+        ),
+        children: [
+          for (final section in _sections())
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                UIConstants.paddingStandard,
-                0,
-                UIConstants.paddingStandard,
-                UIConstants.paddingCompact,
+              padding: const EdgeInsets.only(bottom: UIConstants.paddingMedium),
+              child: AdaptiveListSection(
+                header: section.key,
+                children: [
+                  for (final choice in section.value)
+                    AdaptiveSelectableListTile(
+                      title: choice.label,
+                      selected: choice.value == selected,
+                      onTap: () => Navigator.pop(context, choice.value),
+                    ),
+                ],
               ),
-              child: Text(title, style: Theme.of(context).textTheme.titleLarge),
             ),
-            Expanded(child: list),
-          ],
-        ),
-      );
-    }
-    final textStyle = CupertinoTheme.of(context).textTheme.textStyle;
-    return Container(
-      height: MediaQuery.sizeOf(context).height * _heightFactor,
-      color: CupertinoColors.systemGroupedBackground.resolveFrom(context),
-      child: SafeArea(
-        top: false,
-        child: DefaultTextStyle(
-          style: textStyle,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: UIConstants.paddingStandard,
-                  vertical: UIConstants.paddingCompact,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: textStyle.copyWith(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(cancelLabel),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(child: list),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }

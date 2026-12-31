@@ -72,6 +72,15 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
       details == null
           ? l10n.errorFetchServerSettingsFailed
           : l10n.errorFetchServerSettingsFailedWithDetails(details),
+    AppErrorCode.healthDataAppIdentityRequired =>
+      l10n.errorHealthDataAppIdentityRequired,
+    AppErrorCode.healthDataImportFailed => l10n.errorHealthDataImportFailed,
+    AppErrorCode.healthDataRefused => l10n.errorHealthDataRefused,
+    AppErrorCode.healthDataSourceLimit => l10n.errorHealthDataSourceLimit,
+    AppErrorCode.healthEntryChanged => l10n.errorHealthEntryChanged,
+    AppErrorCode.healthEntryExists => l10n.errorHealthEntryExists,
+    AppErrorCode.healthEntryInvalid => l10n.errorHealthEntryInvalid,
+    AppErrorCode.healthFastOverlaps => l10n.errorHealthFastOverlaps,
     AppErrorCode.healthGpxBuildFailed => l10n.errorHealthGpxBuildFailed,
     AppErrorCode.healthImportFailed =>
       details == null
@@ -79,6 +88,8 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
           : l10n.errorHealthImportFailedWithDetails(details),
     AppErrorCode.healthPermissionDenied => l10n.errorHealthPermissionDenied,
     AppErrorCode.healthReadFailed => l10n.errorHealthReadFailed,
+    AppErrorCode.healthRecordsLoadFailed => l10n.errorHealthRecordsLoadFailed,
+    AppErrorCode.healthRecordsSaveFailed => l10n.errorHealthRecordsSaveFailed,
     AppErrorCode.healthSaveFailed => l10n.errorHealthSaveFailed,
     AppErrorCode.healthUnavailable => l10n.errorHealthUnavailable,
     AppErrorCode.insecureRedirectRejected => l10n.errorInsecureRedirectRejected,

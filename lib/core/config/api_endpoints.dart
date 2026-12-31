@@ -84,4 +84,26 @@ class ApiEndpoints {
     final id = path.substring(prefix.length);
     return id.isNotEmpty && !id.contains('/') && !id.contains('..');
   }
+
+  // Health records. Each list has its records below it by id; steps, sleep,
+  // weight and water also have a `/days` list and a `/chart`.
+  String get healthDailyStatsEndpoint => '$_base/health/stats/daily';
+  String get healthTargetsEndpoint => '$_base/health/targets';
+  String get healthSleepEndpoint => '$_base/health/sleep';
+  String get healthStepsEndpoint => '$_base/health/steps';
+  String get healthWaterEndpoint => '$_base/health/water';
+  String get healthWeightEndpoint => '$_base/health/weight';
+  String get healthFastingEndpoint => '$_base/health/fasting';
+  String get healthBowelMovementsEndpoint => '$_base/health/poop';
+
+  /// Where the health records come from. `/priorities/{metric}` below it is
+  /// the order they are used in.
+  String get healthDataSourcesEndpoint => '$_base/health/data-sources';
+
+  /// Takes the daily health data other apps recorded.
+  String get healthImportEndpoint => '$_base/health/import';
+
+  /// What the administrator limits for this account, such as how far back
+  /// health details are shown.
+  String get profileLimitsEndpoint => '$_base/profile/limits';
 }

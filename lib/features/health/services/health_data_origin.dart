@@ -1,8 +1,9 @@
+import 'package:endurain/core/constants/api_constants.dart';
 import 'package:health/health.dart';
 
-/// The app that recorded an imported workout, as the server takes it: its
-/// bundle id or package name, and the name people know it by, when it has one.
-typedef HealthWorkoutOrigin = ({String app, String? name});
+/// The app imported health data came from, as the server takes it: its bundle
+/// id or package name, and the name people know it by, when it has one.
+typedef HealthDataOrigin = ({String app, String? name});
 
 /// The bundle id or package name of the app that wrote [point].
 ///
@@ -13,6 +14,18 @@ String healthWritingAppId(HealthDataPoint point) =>
       HealthPlatformType.appleHealth => point.sourceId,
       HealthPlatformType.googleHealthConnect => point.sourceName,
     };
+
+/// Whether [appId] (see [healthWritingAppId]) is one of Endurain's own apps.
+///
+/// What Endurain saves is what it already holds, so no import ever offers it:
+/// the phone's own recordings, and its companion watch app's, which reach the
+/// phone through the watch transport. Any id of the app family counts, because
+/// watch data does not always reach the phone under the watch app's own id.
+/// Filtering by source (rather than only by the health workout id a handoff
+/// carries) also covers a workout that syncs to the phone's health store before
+/// the watch's own transfer arrives.
+bool isEndurainApp(String appId) =>
+    appId == ApiConstants.appId || appId.startsWith('${ApiConstants.appId}.');
 
 /// The source id HealthKit gives data an Apple device recorded itself, such
 /// as the Apple Watch's Workout app: `com.apple.health.` and the UUID of that
@@ -39,7 +52,7 @@ final _refusedInName = RegExp(
   unicode: true,
 );
 
-/// The app that recorded the workout [point], or `null` when the platform
+/// The app that recorded [point], or `null` when the platform
 /// gives no id the server would accept.
 ///
 /// [androidAppName] is the name of the app on Android, where the platform
@@ -47,11 +60,11 @@ final _refusedInName = RegExp(
 ///
 /// The source of an Apple device identifies its user: the id is that of one
 /// device, and the name is the one they gave it, often with their own in it.
-/// Neither is returned; every such workout is from `com.apple.health`, named
-/// after the kind of device.
+/// Neither is returned; all such data is from `com.apple.health`, named after
+/// the kind of device.
 ///
-/// A name the server would refuse is left out, so it cannot fail the upload.
-HealthWorkoutOrigin? healthWorkoutOrigin(
+/// A name the server would refuse is left out, so it cannot fail the import.
+HealthDataOrigin? healthDataOrigin(
   HealthDataPoint point, {
   String? androidAppName,
 }) {

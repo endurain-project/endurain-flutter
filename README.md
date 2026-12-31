@@ -100,6 +100,11 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Session management with server-side logout attempt and secure local cleanup
 - App version display
 
+✅ **Health Tab**
+- Today's sleep, resting heart rate, heart rate variability, weight, steps, water, fasting and bowel movements from the Endurain server, each with charts over 7, 30 or 90 days, a year or everything, and a list of its days
+- Log, edit and delete entries, and set targets
+- See every source of a day's value, set the order of the sources, and name them
+
 ✅ **Health Data Sync**
 - Import workouts from Apple HealthKit on iOS and Health Connect on Android
 - Review and request access to workouts, workout routes, heart rate, and, on Android, the distance of each workout
@@ -110,6 +115,7 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Convert imported workouts to GPX, or to TCX with heart rate and distance when they have no route, and feed them into the same durable local upload queue used by GPS recording
 - Prevent duplicate imports locally and use stable upload idempotency keys
 - Optionally import new workouts automatically when the app resumes; each pass is incremental, starting from the last successful sync with a 48-hour overlap for late-arriving workouts, and never reaches back further than the default 30-day window
+- Import daily health data (steps, sleep with the measurements of the night, weight and water) to the server, over a chosen range or automatically, with the days not imported yet, those imported and values the server refused
 - Health-derived activity files and databases live in dedicated storage excluded from Android cloud backup and device transfer and from iOS backups (see [SECURITY.md](SECURITY.md)); imported data can be deleted from local activity history or reset from Health access settings
 - Import provenance is scoped to the active connection profile, and health UI controllers are route-owned so imported rows and selections cannot survive a logout/login transition. A backend account UUID is still required before separate login profiles can safely share imported history across sign-out and
   sign-in cycles
@@ -163,7 +169,7 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Dart SDK 3.14.0 or higher
 - Xcode (for iOS development)
 - Android Studio (for Android development)
-- A running Endurain server, v0.22 or newer
+- A running Endurain server, v2027.1 or newer
 
 ### Installation
 
@@ -218,10 +224,11 @@ Health sync is optional. Android 14 and later include Health Connect as a system
 
 ### Health Platform Permissions
 
-Health sync is read-only: it imports data and never writes to Health. Endurain
-requests only the health data needed to find workouts and convert workouts to GPX
-(with a route) or TCX (without one). Users grant access through
-the platform authorization screen and can revoke it later in Apple Health or
+The imports are read-only: they never write to Health. Endurain requests access
+in two separate requests: one for workouts, with only what is needed to find
+them and convert them to GPX (with a route) or TCX (without one), and one for
+daily health data, made only when the user sets that import up. Users grant
+access through the platform authorization screen and can revoke it later in Apple Health or
 Health Connect settings. On Android, Health Connect's permission rationale screen links to the
 [mobile app privacy policy](https://docs.endurain.com/privacy/mobile-app-privacy-policy/).
 
@@ -231,8 +238,9 @@ On iOS, the Runner target requires the HealthKit capability
 provisioning profile must include), `NSHealthShareUsageDescription`, and
 `NSHealthUpdateUsageDescription` (the iPhone and the Apple Watch app both
 request write access, see below). Background delivery lets HealthKit wake the
-app when a workout or workout route is saved, so automatic import runs without
-the app being opened. HealthKit may save an outdoor workout's route after the
+app when a workout or workout route is saved, and, with the automatic import of
+daily health data on, when sleep or a weight is saved, so automatic import runs
+without the app being opened. HealthKit may save an outdoor workout's route after the
 workout itself, so automatic import leaves a workout without a route that
 HealthKit does not mark indoor for one hour after it ends; if no route arrives
 by then, a later pass imports it as TCX. To run that pass without the app being
@@ -245,7 +253,12 @@ when it actually runs. For Health sync, Endurain reads:
 - Workout routes, to build the GPX track of a workout that has one.
 - Heart rate, to attach available samples to GPX track points, or to the TCX of a workout without a route.
 
-Three other features use HealthKit, outside Health sync:
+For the import of daily health data, Endurain reads steps, sleep, weight, body
+fat and water, and for each night heart rate, resting heart rate, heart rate
+variability, blood oxygen, breathing rate and wrist temperature. The user
+chooses which of steps, sleep, weight and water are sent to their server.
+
+Three other features use HealthKit, outside the imports:
 
 - On iOS 26 and newer, the iPhone runs a temporary `HKWorkoutSession` that
   receives live heart rate (for example from AirPods Pro 3) during a recording.
@@ -259,7 +272,8 @@ Three other features use HealthKit, outside Health sync:
   after the first recording.
 
 The iPhone and Apple Watch apps share one HealthKit authorization, so every
-feature makes the same request, for everything the two apps use:
+feature except the import of daily health data makes the same request, for
+everything the two apps use:
 
 - Read and write: workouts, workout routes, heart rate, active energy, and
   distance for walking and running, cycling, swimming and downhill snow sports.
@@ -278,9 +292,16 @@ On Android, the manifest declares these Health Connect permissions:
 - `READ_EXERCISE_ROUTES`, to retrieve the GPS route. Health Connect may require
   separate user consent for routes written by another app; until it is granted,
   such a workout is not importable, because its route would be lost for good.
-- `READ_HEALTH_DATA_HISTORY`, to read workouts from more than 30 days before the
+- `READ_STEPS`, `READ_SLEEP`, `READ_WEIGHT`, `READ_BODY_FAT`,
+  `READ_BODY_WATER_MASS`, `READ_HYDRATION`, `READ_RESTING_HEART_RATE`,
+  `READ_HEART_RATE_VARIABILITY`, `READ_OXYGEN_SATURATION`,
+  `READ_RESPIRATORY_RATE` and `READ_SKIN_TEMPERATURE`, for the import of daily
+  health data. Endurain requests them together, with `READ_HEART_RATE`, when the
+  user sets that import up, whichever kinds are switched on: Health Connect
+  stops asking after two refusals.
+- `READ_HEALTH_DATA_HISTORY`, to read data from more than 30 days before the
   user first gave Endurain access. Endurain requests it only when the user taps
-  "Allow access" on the notice that older workouts may be missing. Without it,
+  "Allow access" on the notice that older data may be missing. Without it,
   Endurain imports what Health Connect still shares.
 - `READ_HEALTH_DATA_IN_BACKGROUND`, for automatic import while the app is not
   in the foreground (periodic WorkManager work). Endurain requests it only when
@@ -292,9 +313,8 @@ On Android, the manifest declares these Health Connect permissions:
   the first recording on the phone or Wear OS, and saves whatever subset the
   user allows.
 
-Endurain does not request `READ_STEPS` or `READ_TOTAL_CALORIES_BURNED`:
-nothing in the app uses step counts or calories, and Google Play rejects Health
-Connect permissions that no feature uses. The `health` package leaves a total
+Endurain does not request `READ_TOTAL_CALORIES_BURNED`: nothing in the app uses
+it, and Google Play rejects Health Connect permissions that no feature uses. The `health` package leaves a total
 it may not read empty instead of dropping the workout. Add a permission only in
 the release whose feature uses it.
 
@@ -314,7 +334,7 @@ The app signs in with SSO using PKCE, and the server sends the browser back to t
 com.endurain.endurain:/auth/sso/callback
 ```
 
-This is the reverse-DNS custom scheme form that RFC 8252 recommends, and it is the default `ALLOWED_REDIRECT_URIS` of an Endurain v0.22+ server. If your server overrides `ALLOWED_REDIRECT_URIS`, the list must include this exact URL. The app reads the server's allowed list before opening the browser and shows an error instead of starting a sign-in the server would reject.
+This is the reverse-DNS custom scheme form that RFC 8252 recommends, and it is the default `ALLOWED_REDIRECT_URIS` of an Endurain v2027.1+ server. If your server overrides `ALLOWED_REDIRECT_URIS`, the list must include this exact URL. The app reads the server's allowed list before opening the browser and shows an error instead of starting a sign-in the server would reject.
 
 A successful sign-in returns a `session_id` query parameter, which the app exchanges for tokens with its PKCE verifier:
 
@@ -483,19 +503,24 @@ The native text follows the device language (or, on Android 13+ and iOS, the per
 For a local release build:
 
 ```bash
-flutter build ios --release
+BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ios --release
 ```
 
 For TestFlight or App Store Connect, install an Apple Distribution certificate
 for the configured development team, then build the signed IPA:
 
 ```bash
-flutter build ipa --release
+BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ipa --release
 
 # Or with ENDURAIN_CRASH_REPORTING_DSN configuration
-flutter build ipa --release \
+BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ipa --release \
   --dart-define=ENDURAIN_CRASH_REPORTING_DSN='https://<key>@diagnostics.endurain.com/<project>'
 ```
+
+`BYPASS_PERMISSION_LOCATION_ALWAYS=1` makes `geolocator` leave out its request for
+Always location. Endurain only asks for When In Use, and without the flag App
+Store Connect warns about a missing `NSLocationAlwaysAndWhenInUseUsageDescription`
+(ITMS-90683). Run `flutter clean` first if the last build was made without it.
 
 Upload `build/ios/ipa/Endurain.ipa` with Transporter or Xcode Organizer. Before
 each upload, increment the Flutter build number in `pubspec.yaml`; App Store
@@ -714,6 +739,7 @@ lib/
 │   ├── activity/             # Recording, local storage, upload queue, history and details
 │   ├── auth/                 # Login, MFA, SSO, and session controllers
 │   ├── health/               # HealthKit/Health Connect import, sync, and access screens
+│   ├── health_records/       # Health tab: the server's health data, logging, targets and sources
 │   ├── map/                  # Map screen, tile-server settings, and location state
 │   ├── sensors/              # Bluetooth heart-rate, power, and cadence/speed sensors
 │   ├── settings/             # Settings and server configuration screens
@@ -780,7 +806,7 @@ Activity metadata lives in a SQLite database (`activity.db`, schema v17) under `
 | `local_activity`       | One row per activity, all metadata columns.              |
 | `activity_laps`        | The manual laps of a recording, one row per lap.         |
 
-Each `local_activity` row contains: `id`, `activity_type`, `started_at`, `ended_at`, `elapsed_duration_seconds`, `moving_duration_seconds`, `distance_meters`, `average_speed_meters_per_second`, `max_speed_meters_per_second`, `elevation_gain_meters`, `average_heart_rate_bpm`, `average_power_watts`, `average_cadence_rpm`, `point_count`, `gpx_file_name` (a GPX or TCX file name), `upload_status`, `idempotency_key`, `connection_origin`, `connection_profile_id`, `origin_app` and `origin_name` (the app that recorded an imported workout, null for Endurain's own recordings), `auto_retry_eligible`, `gpx_cleanup_pending`, `created_at`, `updated_at`, `uploaded_at`, `last_upload_attempt_at`, `last_upload_error_code`, `attempt_count`, `next_attempt_at` (the persisted retry state of the upload queue), `pending_type_activity_id` (the server activity of an uploaded TCX walk or hike whose type is still to be set), and `pauses` (a JSON list of when the recording was paused, null when that is not known). Each `activity_laps` row holds `record_id`, `lap_index`, `started_at`, `duration_seconds` and `distance_meters`; a recording without a Lap press has none. A recording with laps is stored as GPX and uploaded as a TCX built from it with one lap per row; a watch workout without a route is stored as a TCX that already holds one lap per row and is uploaded as it is. GPX and TCX files live on disk under `gpx/` — only the metadata is stored in the database. Health-imported activities are additionally tracked for provenance and de-duplication in a separate `health_import.db` (schema v3). Recordings waiting to be saved to Apple Health or Health Connect are listed in `health_save.db` (schema v1): one `pending_saves` row (`activity_id`, `attempt_count`, `next_attempt_at`, `created_at`) per recording, deleted once it is saved or dropped.
+Each `local_activity` row contains: `id`, `activity_type`, `started_at`, `ended_at`, `elapsed_duration_seconds`, `moving_duration_seconds`, `distance_meters`, `average_speed_meters_per_second`, `max_speed_meters_per_second`, `elevation_gain_meters`, `average_heart_rate_bpm`, `average_power_watts`, `average_cadence_rpm`, `point_count`, `gpx_file_name` (a GPX or TCX file name), `upload_status`, `idempotency_key`, `connection_origin`, `connection_profile_id`, `origin_app` and `origin_name` (the app that recorded an imported workout, null for Endurain's own recordings), `auto_retry_eligible`, `gpx_cleanup_pending`, `created_at`, `updated_at`, `uploaded_at`, `last_upload_attempt_at`, `last_upload_error_code`, `attempt_count`, `next_attempt_at` (the persisted retry state of the upload queue), `pending_type_activity_id` (the server activity of an uploaded TCX walk or hike whose type is still to be set), and `pauses` (a JSON list of when the recording was paused, null when that is not known). Each `activity_laps` row holds `record_id`, `lap_index`, `started_at`, `duration_seconds` and `distance_meters`; a recording without a Lap press has none. A recording with laps is stored as GPX and uploaded as a TCX built from it with one lap per row; a watch workout without a route is stored as a TCX that already holds one lap per row and is uploaded as it is. GPX and TCX files live on disk under `gpx/` — only the metadata is stored in the database. Health-imported activities are additionally tracked for provenance and de-duplication in a separate `health_import.db` (schema v5), which also lists the daily health data sent to the server: one `health_metric_days` row per kind, day and app. Recordings waiting to be saved to Apple Health or Health Connect are listed in `health_save.db` (schema v1): one `pending_saves` row (`activity_id`, `attempt_count`, `next_attempt_at`, `created_at`) per recording, deleted once it is saved or dropped.
 
 ### Active Recording Recovery Contract
 

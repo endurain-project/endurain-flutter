@@ -168,6 +168,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorHealthReadFailed => 'No se pudieron leer los datos de salud';
 
   @override
+  String get errorHealthRecordsLoadFailed =>
+      'No se pudieron cargar tus datos de salud. Inténtalo de nuevo.';
+
+  @override
+  String get errorHealthRecordsSaveFailed =>
+      'No se pudo guardar el cambio. Inténtalo de nuevo.';
+
+  @override
+  String get errorHealthEntryChanged =>
+      'Mientras tanto, esto se ha modificado en otro lugar. Revísalo y vuelve a guardar.';
+
+  @override
+  String get errorHealthEntryExists =>
+      'Ya tienes una entrada propia para este día. Vuelve a guardar para modificarla.';
+
+  @override
+  String get errorHealthEntryInvalid =>
+      'El servidor no ha aceptado estos valores. Revísalos e inténtalo de nuevo.';
+
+  @override
+  String get errorHealthFastOverlaps =>
+      'Este ayuno se solapa con otro, o hay otro ayuno todavía en curso.';
+
+  @override
   String get errorHealthSaveFailed =>
       'No se pudo guardar el entrenamiento en salud';
 
@@ -1611,6 +1635,714 @@ class AppLocalizationsEs extends AppLocalizations {
   String get healthSyncRestore => 'Restaurar';
 
   @override
+  String get healthTab => 'Salud';
+
+  @override
+  String get healthGroupRecovery => 'Recuperación';
+
+  @override
+  String get healthGroupBody => 'Cuerpo';
+
+  @override
+  String get healthGroupHabits => 'Hábitos diarios';
+
+  @override
+  String get healthMetricSleep => 'Sueño';
+
+  @override
+  String get healthMetricRestingHeartRate => 'Frecuencia cardíaca en reposo';
+
+  @override
+  String get healthMetricOvernightHrv => 'HRV nocturna';
+
+  @override
+  String get healthMetricSkinTemperature => 'Temperatura de la piel';
+
+  @override
+  String get healthMetricWeight => 'Peso';
+
+  @override
+  String get healthMetricSteps => 'Pasos';
+
+  @override
+  String get healthMetricWater => 'Agua';
+
+  @override
+  String get healthMetricFasting => 'Ayuno';
+
+  @override
+  String get healthMetricBowelMovements => 'Deposiciones';
+
+  @override
+  String get healthFromBaseline => 'Respecto a tu valor habitual';
+
+  @override
+  String get healthNoDataToday => 'Sin datos hoy';
+
+  @override
+  String get healthNoDataYet => 'Aún no hay datos';
+
+  @override
+  String healthTarget(String value) {
+    return 'Objetivo: $value';
+  }
+
+  @override
+  String get healthNoTarget => 'Sin objetivo';
+
+  @override
+  String healthShareOfTarget(String percent, String target) {
+    return '$percent de $target';
+  }
+
+  @override
+  String get healthBmi => 'IMC';
+
+  @override
+  String healthBmiValue(String value) {
+    return 'IMC $value';
+  }
+
+  @override
+  String get healthToday => 'Hoy';
+
+  @override
+  String get healthYesterday => 'Ayer';
+
+  @override
+  String healthCountToday(String count) {
+    return 'Hoy: $count';
+  }
+
+  @override
+  String get healthLastFast => 'Último ayuno';
+
+  @override
+  String get healthNotFasting => 'Sin ayuno';
+
+  @override
+  String get healthRangeWeek => '7 días';
+
+  @override
+  String get healthRangeMonth => '30 días';
+
+  @override
+  String get healthRangeQuarter => '90 días';
+
+  @override
+  String get healthRangeYear => 'Año';
+
+  @override
+  String get healthRangeAll => 'Todo';
+
+  @override
+  String healthAveragePerDay(String period) {
+    return 'Media diaria, $period';
+  }
+
+  @override
+  String healthAverageOver(String period) {
+    return 'Media, $period';
+  }
+
+  @override
+  String healthLatest(String day) {
+    return 'Último valor, $day';
+  }
+
+  @override
+  String get healthBestDay => 'Mejor día';
+
+  @override
+  String get healthBestWeek => 'Mejor semana';
+
+  @override
+  String get healthBestMonth => 'Mejor mes';
+
+  @override
+  String get healthLongestNight => 'Noche más larga';
+
+  @override
+  String get healthLowest => 'Mínimo';
+
+  @override
+  String get healthHighest => 'Máximo';
+
+  @override
+  String get healthDaysOnTarget => 'Días con objetivo cumplido';
+
+  @override
+  String healthDaysOnTargetValue(String count, String total) {
+    return '$count de $total';
+  }
+
+  @override
+  String get healthWeightChange => 'Variación';
+
+  @override
+  String get healthBodyFat => 'Grasa corporal';
+
+  @override
+  String get healthDays => 'Días';
+
+  @override
+  String get healthNights => 'Noches';
+
+  @override
+  String get healthEntries => 'Entradas';
+
+  @override
+  String get healthFasts => 'Ayunos';
+
+  @override
+  String healthMoreSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fuentes más',
+      many: '$count fuentes más',
+      one: '$count fuente más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSourceManual => 'Introducido en Endurain';
+
+  @override
+  String healthSourceVia(String origin, String app) {
+    return '$origin a través de $app';
+  }
+
+  @override
+  String get healthSourceUnnamed => 'Fuente sin nombre';
+
+  @override
+  String get healthWeeklyAverages =>
+      'Cada punto es el día medio de una semana.';
+
+  @override
+  String get healthMonthlyAverages => 'Cada punto es el día medio de un mes.';
+
+  @override
+  String healthLimitedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Tu servidor muestra los datos de salud de los últimos $count días.',
+      many:
+          'Tu servidor muestra los datos de salud de los últimos $count días.',
+      one: 'Tu servidor muestra los datos de salud del último $count día.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthChartSummary(
+    String metric,
+    String period,
+    String average,
+    String lowest,
+    String highest,
+  ) {
+    return '$metric, $period. Media $average, mínimo $lowest, máximo $highest.';
+  }
+
+  @override
+  String healthTrendSummary(String metric) {
+    return '$metric, tendencia reciente';
+  }
+
+  @override
+  String get healthNoRecords => 'No hay registros en este periodo';
+
+  @override
+  String get healthGuestTitle => 'Tus datos de salud, en un solo lugar';
+
+  @override
+  String get healthGuestMessage =>
+      'Inicia sesión en un servidor de Endurain para ver tu sueño, peso, pasos y mucho más.';
+
+  @override
+  String get healthServerTooOldTitle => 'Actualiza tu servidor';
+
+  @override
+  String healthServerTooOldMessage(String version) {
+    return 'Tus datos de salud aparecerán aquí cuando se actualice tu servidor. Ahora usa Endurain $version.';
+  }
+
+  @override
+  String get healthEmptyTitle => 'Aún no hay datos de salud';
+
+  @override
+  String get healthLoadFailedTitle =>
+      'No se pudieron cargar tus datos de salud';
+
+  @override
+  String get healthRefreshFailed =>
+      'No se pudo actualizar. Estos valores son anteriores.';
+
+  @override
+  String healthAsleepBetween(String start, String end) {
+    return 'Tiempo dormido, $start–$end';
+  }
+
+  @override
+  String get healthAsleep => 'Tiempo dormido';
+
+  @override
+  String healthSleepScore(String score) {
+    return 'Puntuación: $score';
+  }
+
+  @override
+  String healthSleepScoreByEndurain(String score) {
+    return 'Puntuación: $score, calculada por Endurain';
+  }
+
+  @override
+  String get healthStageAwake => 'Despierto';
+
+  @override
+  String get healthStageRem => 'REM';
+
+  @override
+  String get healthStageLight => 'Ligero';
+
+  @override
+  String get healthStageDeep => 'Profundo';
+
+  @override
+  String healthAwakeTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count veces',
+      many: '$count veces',
+      one: '$count vez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthStageChart(String start, String end) {
+    return 'Fases del sueño, desde $start hasta $end';
+  }
+
+  @override
+  String get healthDuringTheNight => 'Durante la noche';
+
+  @override
+  String get healthHeartRate => 'Frecuencia cardíaca';
+
+  @override
+  String get healthBloodOxygen => 'Oxígeno en sangre';
+
+  @override
+  String get healthBreathing => 'Respiración';
+
+  @override
+  String get healthHrvRmssd => 'HRV (rMSSD)';
+
+  @override
+  String get healthHrvSdnn => 'HRV (SDNN)';
+
+  @override
+  String healthLowToHigh(String low, String high) {
+    return '$low a $high';
+  }
+
+  @override
+  String healthLowestValue(String value) {
+    return 'Mínimo: $value';
+  }
+
+  @override
+  String get healthHrvBalanced => 'Equilibrado';
+
+  @override
+  String get healthHrvUnbalanced => 'Desequilibrado';
+
+  @override
+  String get healthHrvLow => 'Bajo';
+
+  @override
+  String get healthHrvPoor => 'Deficiente';
+
+  @override
+  String get healthFastInProgress => 'Ayuno en curso';
+
+  @override
+  String healthFastStarted(String time) {
+    return 'Inicio: $time';
+  }
+
+  @override
+  String healthFastReachesTarget(String time) {
+    return 'Alcanzas tu objetivo: $time';
+  }
+
+  @override
+  String get healthFastTargetReached => 'Objetivo alcanzado';
+
+  @override
+  String get healthFastTotal => 'Ayunos';
+
+  @override
+  String get healthFastStreak => 'Racha actual';
+
+  @override
+  String get healthFastLongestStreak => 'Racha más larga';
+
+  @override
+  String get healthFastAverage => 'Duración media';
+
+  @override
+  String get healthFastTime => 'Tiempo total';
+
+  @override
+  String get healthFastCompletion => 'Completados';
+
+  @override
+  String healthDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      many: '$count días',
+      one: '$count día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthFastOneMealADay => 'Una comida al día';
+
+  @override
+  String get healthFastCustom => 'Personalizado';
+
+  @override
+  String get healthFastStatusInProgress => 'En curso';
+
+  @override
+  String get healthFastStatusCompleted => 'Completado';
+
+  @override
+  String get healthFastStatusBroken => 'Roto';
+
+  @override
+  String get healthFastStatusCancelled => 'Cancelado';
+
+  @override
+  String get healthFastsEmpty => 'Todavía no hay ayunos';
+
+  @override
+  String healthBristolType(String type) {
+    return 'Tipo $type de Bristol';
+  }
+
+  @override
+  String get healthStoolBrown => 'Marrón';
+
+  @override
+  String get healthStoolDarkBrown => 'Marrón oscuro';
+
+  @override
+  String get healthStoolLightBrown => 'Marrón claro';
+
+  @override
+  String get healthStoolYellow => 'Amarillo';
+
+  @override
+  String get healthStoolGreen => 'Verde';
+
+  @override
+  String get healthStoolBlack => 'Negro';
+
+  @override
+  String get healthStoolRed => 'Rojo';
+
+  @override
+  String get healthStoolWhite => 'Blanco';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return '$value hasta ahora';
+  }
+
+  @override
+  String get healthAddComposition => 'Añadir composición corporal';
+
+  @override
+  String get healthAddStages => 'Añadir fases del sueño';
+
+  @override
+  String get healthEnterTotal => 'Introducir un total';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label ($unit)';
+  }
+
+  @override
+  String get healthTimeInFuture => 'Esto está en el futuro.';
+
+  @override
+  String get healthWaterTotal => 'Total del día';
+
+  @override
+  String get healthFastLength => 'Duración';
+
+  @override
+  String get healthOrderUnsavedTitle => '¿Descartar el nuevo orden?';
+
+  @override
+  String get healthOrderUnsavedMessage => 'Todavía no lo has guardado.';
+
+  @override
+  String get healthLogTitle => '¿Qué quieres registrar?';
+
+  @override
+  String get healthLogEntry => 'Añadir entrada';
+
+  @override
+  String healthLogMetric(String metric) {
+    return 'Registrar: $metric';
+  }
+
+  @override
+  String get healthEditEntry => 'Editar entrada';
+
+  @override
+  String get healthDeleteEntry => 'Eliminar entrada';
+
+  @override
+  String get healthDeleteTitle => '¿Eliminar esta entrada?';
+
+  @override
+  String get healthDeleteMessage =>
+      'Se eliminará de tu servidor. Esta acción no se puede deshacer.';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return 'Se elimina de tu servidor, no de $source. Esta acción no se puede deshacer.';
+  }
+
+  @override
+  String get healthDelete => 'Eliminar';
+
+  @override
+  String get healthDay => 'Día';
+
+  @override
+  String get healthWokeUpOn => 'Día en que despertaste';
+
+  @override
+  String get healthEmptyMessage =>
+      'Añade tu primera entrada o importa lo que ya tiene tu teléfono.';
+
+  @override
+  String healthSaveValue(String value) {
+    return 'Guardar $value';
+  }
+
+  @override
+  String get healthFieldRequired => 'Introduce un valor.';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return 'Introduce un valor de $lowest a $highest.';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return 'Se guarda como una entrada propia. Endurain la usará en lugar de $source, salvo que pongas $source en primer lugar en el orden de tus fuentes.';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return '$value hasta ahora, de $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => 'Agua corporal';
+
+  @override
+  String get healthMuscleMass => 'Masa muscular';
+
+  @override
+  String get healthBoneMass => 'Masa ósea';
+
+  @override
+  String get healthFellAsleep => 'Te dormiste';
+
+  @override
+  String get healthWokeUp => 'Te despertaste';
+
+  @override
+  String get healthTimeAsleep => 'Tiempo dormido';
+
+  @override
+  String get healthHours => 'Horas';
+
+  @override
+  String get healthMinutes => 'Minutos';
+
+  @override
+  String get healthSleepTooLong => 'Es más largo que la noche.';
+
+  @override
+  String get healthStagesTooLong =>
+      'El sueño profundo, ligero y REM suman más que el tiempo dormido.';
+
+  @override
+  String get healthNotSet => 'Sin definir';
+
+  @override
+  String get healthDateTime => 'Fecha y hora';
+
+  @override
+  String get healthStoolType => 'Tipo de heces (escala de Bristol)';
+
+  @override
+  String get healthBristol1 => '1. Trozos duros separados';
+
+  @override
+  String get healthBristol2 => '2. Forma de salchicha con bultos';
+
+  @override
+  String get healthBristol3 => '3. Forma de salchicha con grietas';
+
+  @override
+  String get healthBristol4 => '4. Forma de salchicha, lisa y blanda';
+
+  @override
+  String get healthBristol5 => '5. Trozos blandos con bordes definidos';
+
+  @override
+  String get healthBristol6 => '6. Pastosas, con bordes irregulares';
+
+  @override
+  String get healthBristol7 => '7. Líquidas';
+
+  @override
+  String get healthStoolColor => 'Color';
+
+  @override
+  String get healthNotes => 'Notas';
+
+  @override
+  String get healthStartFast => 'Iniciar un ayuno';
+
+  @override
+  String get healthEditFast => 'Editar ayuno';
+
+  @override
+  String get healthFastType => 'Tipo de ayuno';
+
+  @override
+  String get healthFastStart => 'Inicio';
+
+  @override
+  String get healthFastEnd => 'Fin';
+
+  @override
+  String get healthFastResult => 'Resultado';
+
+  @override
+  String get healthFastEndBeforeStart => 'El fin debe ser posterior al inicio.';
+
+  @override
+  String get healthCompleteFast => 'Completar ayuno';
+
+  @override
+  String get healthBreakFast => 'Terminar antes';
+
+  @override
+  String get healthBreakFastTitle => '¿Terminar este ayuno antes de tiempo?';
+
+  @override
+  String get healthBreakFastMessage => 'Termina ahora y se guarda como roto.';
+
+  @override
+  String get healthCancelFast => 'Cancelar ayuno';
+
+  @override
+  String get healthCancelFastTitle => '¿Cancelar este ayuno?';
+
+  @override
+  String get healthCancelFastMessage =>
+      'Termina ahora y se guarda como cancelado.';
+
+  @override
+  String get healthKeepFasting => 'Seguir ayunando';
+
+  @override
+  String get healthSetTarget => 'Establecer objetivo';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return 'Objetivo: $metric';
+  }
+
+  @override
+  String get healthTargetPerDay => 'Por día';
+
+  @override
+  String get healthTargetHint => 'Déjalo vacío para no tener objetivo.';
+
+  @override
+  String get healthUsed => 'En uso';
+
+  @override
+  String get healthDaySourcesNote =>
+      'Endurain usa la primera fuente de tu orden que tenga un valor.';
+
+  @override
+  String get healthChangeOrder => 'Cambiar el orden de las fuentes';
+
+  @override
+  String get healthSources => 'Fuentes';
+
+  @override
+  String get healthSourcesSubtitle =>
+      'De dónde vienen tus datos y qué se usa primero';
+
+  @override
+  String get healthSourcesOrderNote =>
+      'Cuando un día tiene varios valores, se usa la primera fuente de esta lista que tenga uno. Esto también se aplica a días pasados.';
+
+  @override
+  String get healthSaveOrder => 'Guardar orden';
+
+  @override
+  String get healthOrderSaved => 'Orden guardado.';
+
+  @override
+  String get healthYourSources => 'Tus fuentes';
+
+  @override
+  String healthSourceSince(String date) {
+    return 'Desde $date';
+  }
+
+  @override
+  String get healthRenameSource => 'Cambiar el nombre de la fuente';
+
+  @override
+  String get healthSourceName => 'Nombre';
+
+  @override
+  String get healthSourceNameHint =>
+      'Déjalo vacío para usar el nombre de la propia aplicación.';
+
+  @override
   String get sensorsTitle => 'Sensores';
 
   @override
@@ -1791,19 +2523,75 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String unitKilogram(String value) {
+    return '$value kg';
+  }
+
+  @override
+  String unitPound(String value) {
+    return '$value lb';
+  }
+
+  @override
+  String unitMilliliter(String value) {
+    return '$value ml';
+  }
+
+  @override
+  String unitFluidOunce(String value) {
+    return '$value fl oz';
+  }
+
+  @override
+  String unitMilliseconds(String value) {
+    return '$value ms';
+  }
+
+  @override
+  String unitDegreeCelsius(String value) {
+    return '$value °C';
+  }
+
+  @override
+  String unitDegreeFahrenheit(String value) {
+    return '$value °F';
+  }
+
+  @override
+  String unitPerMinute(String value) {
+    return '$value/min';
+  }
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String durationHours(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String durationMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
   String get unitsTitle => 'Unidades';
 
   @override
-  String get unitsSubtitle => 'Unidades de distancia, velocidad y altitud';
+  String get unitsSubtitle =>
+      'Unidades de distancia, velocidad, altitud y peso';
 
   @override
   String get unitsSystemDefault => 'Seguir la región del dispositivo';
 
   @override
-  String get unitsMetric => 'Métrico (km)';
+  String get unitsMetric => 'Métrico (km, kg)';
 
   @override
-  String get unitsImperial => 'Imperial (mi)';
+  String get unitsImperial => 'Imperial (mi, lb)';
 
   @override
   String get errorInsecureRedirectRejected =>
@@ -1987,4 +2775,252 @@ class AppLocalizationsEs extends AppLocalizations {
   ) {
     return 'Vuelta $lap. Tiempo $duration. Distancia $distance. $lapMetric.';
   }
+
+  @override
+  String get errorHealthDataAppIdentityRequired =>
+      'Vuelve a iniciar sesión para importar tus datos de salud.';
+
+  @override
+  String get errorHealthDataImportFailed =>
+      'No se pudieron importar tus datos de salud. Inténtalo de nuevo.';
+
+  @override
+  String get errorHealthDataRefused => 'El servidor no ha aceptado este valor.';
+
+  @override
+  String get errorHealthDataSourceLimit =>
+      'Tu cuenta ya tiene datos de salud del número máximo de aplicaciones que admite el servidor. No se pueden importar datos de una aplicación nueva.';
+
+  @override
+  String get healthDataTitle => 'Datos de salud diarios';
+
+  @override
+  String get healthDataSettingsSubtitle => 'Importa pasos, sueño, peso y agua';
+
+  @override
+  String healthDataSetupIntro(String store) {
+    return 'Elige qué puede leer Endurain de $store y enviar a tu servidor. No se envía nada hasta que inicies una importación o actives la importación automática.';
+  }
+
+  @override
+  String get healthDataTotalPerDay => 'Total por día';
+
+  @override
+  String get healthDataSleepAndRecovery => 'Sueño y recuperación';
+
+  @override
+  String get healthDataSleepDescription =>
+      'Fases, frecuencia cardíaca, frecuencia cardíaca en reposo, HRV, oxígeno en sangre, respiración y temperatura de la piel durante la noche';
+
+  @override
+  String get healthDataWeightDescription =>
+      'Con la grasa corporal, cuando se ha medido';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Con la grasa y el agua corporales, cuando se han medido';
+
+  @override
+  String get healthDataHowFarBack => 'Cuánto tiempo atrás';
+
+  @override
+  String get healthDataRange90Days => 'Últimos 90 días';
+
+  @override
+  String healthDataSentTo(String server, String store) {
+    return 'Se envían a $server. Aquí Endurain nunca modifica tus datos de $store.';
+  }
+
+  @override
+  String get healthDataContinue => 'Continuar';
+
+  @override
+  String get healthDataAutoSubtitle =>
+      'Al abrir la aplicación y, si se permite, en segundo plano';
+
+  @override
+  String get healthDataWhatToImport => 'Qué importar';
+
+  @override
+  String get healthDataNothingSelected => 'Nada seleccionado';
+
+  @override
+  String healthDataCountStepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Días con pasos',
+      many: 'Días con pasos',
+      one: 'Día con pasos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Noches de sueño',
+      many: 'Noches de sueño',
+      one: 'Noche de sueño',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Registros de peso',
+      many: 'Registros de peso',
+      one: 'Registro de peso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWaterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Días con agua',
+      many: 'Días con agua',
+      one: 'Día con agua',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDataNotImported => 'Aún sin importar';
+
+  @override
+  String healthDataStepsValue(int steps, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$formatted pasos',
+      many: '$formatted pasos',
+      one: '$formatted paso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataSleepValue(String duration) {
+    return '$duration de sueño';
+  }
+
+  @override
+  String healthDataWaterValue(String volume) {
+    return '$volume de agua';
+  }
+
+  @override
+  String get healthDataImport => 'Importar';
+
+  @override
+  String healthDataImportFrom(String store) {
+    return 'Importar de $store';
+  }
+
+  @override
+  String healthDataImportDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importar $count días',
+      many: 'Importar $count días',
+      one: 'Importar $count día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataImporting(int done, int total) {
+    return 'Importando: $done de $total días';
+  }
+
+  @override
+  String get healthDataStop => 'Detener';
+
+  @override
+  String get healthDataStopping => 'Deteniendo…';
+
+  @override
+  String get healthDataUpToDate => 'Al día';
+
+  @override
+  String healthDataLastImport(String dateTime) {
+    return 'Última importación: $dateTime';
+  }
+
+  @override
+  String get healthDataNotFinished => 'La última importación no terminó';
+
+  @override
+  String get healthDataNoneFound =>
+      'No se encontraron datos de salud en estos días.';
+
+  @override
+  String get healthDataAccessMayBeOffIos =>
+      'Puede que el acceso de Endurain esté desactivado. iOS no avisa a las aplicaciones cuando lo está.';
+
+  @override
+  String get healthDataHowToChangeIos =>
+      'Abre la aplicación Salud, toca tu foto de perfil, luego Aplicaciones y servicios, y selecciona Endurain. Activa los datos que quieras importar.';
+
+  @override
+  String healthDataNotAllowed(String kinds) {
+    return 'Sin permiso en Health Connect: $kinds';
+  }
+
+  @override
+  String get healthDataHistoryLimitAndroid =>
+      'Health Connect solo comparte días más antiguos si permites «Acceso a datos anteriores».';
+
+  @override
+  String get healthDataHistoryLimitIos =>
+      'Los días más antiguos no se muestran porque Endurain solo puede leer tu historial reciente de Salud. Para importarlos, abre la aplicación Salud, toca tu foto de perfil, luego Aplicaciones y servicios, selecciona Endurain y permítele leer todo tu historial.';
+
+  @override
+  String healthDataServerLimit(String date) {
+    return 'Tu servidor admite datos de salud a partir del $date.';
+  }
+
+  @override
+  String healthDataReadSoFar(String date) {
+    return 'Días desde el $date. La importación abarca todo el periodo.';
+  }
+
+  @override
+  String get healthDataImportedEmpty => 'Aún no se ha importado nada.';
+
+  @override
+  String get healthDataInstallDescription =>
+      'Para importar datos de salud se necesita Health Connect. Instálalo o actualízalo para continuar.';
+
+  @override
+  String get healthDataSignInTitle => 'Vuelve a iniciar sesión para importar';
+
+  @override
+  String get healthDataSignInMessage =>
+      'Tu servidor necesita saber qué aplicación envía estos datos. Iniciaste sesión antes de que Endurain se lo indicara.';
+
+  @override
+  String get healthDataSignInKeepsData =>
+      'Tus grabaciones y tu configuración se quedan en este teléfono.';
+
+  @override
+  String get healthDataSignInButton => 'Volver a iniciar sesión';
+
+  @override
+  String healthDataFromTo(String from, String to) {
+    return '$from a $to';
+  }
+
+  @override
+  String get healthDataSkinTemperatureChange =>
+      'Variación de la temperatura de la piel';
 }

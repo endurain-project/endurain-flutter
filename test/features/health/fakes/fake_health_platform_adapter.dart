@@ -148,8 +148,16 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
     return changes;
   }
 
+  /// Thrown by [hasBackgroundReadAccess] when set.
+  Object? backgroundReadAccessError;
+
   @override
-  Future<bool> hasBackgroundReadAccess() async => backgroundReadAccess;
+  Future<bool> hasBackgroundReadAccess() async {
+    if (backgroundReadAccessError case final error?) {
+      Error.throwWithStackTrace(error, StackTrace.current);
+    }
+    return backgroundReadAccess;
+  }
 
   @override
   Future<bool> requestBackgroundReadAccess() async {

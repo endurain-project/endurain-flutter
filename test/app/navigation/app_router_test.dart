@@ -102,7 +102,7 @@ void main() {
     session.continueAsGuest();
     final router = buildAppRouter(
       session: session,
-      screens: AppScreens(services),
+      screens: AppScreens(services, signInAgain: () async {}),
       onLoginSuccess: (_) async {},
       onLogout: session.continueAsGuest,
       diagnostics: diagnostics,
@@ -153,7 +153,7 @@ void main() {
     session.markAuthenticated();
     final router = buildAppRouter(
       session: session,
-      screens: AppScreens(services),
+      screens: AppScreens(services, signInAgain: () async {}),
       onLoginSuccess: (_) async {},
       onLogout: session.continueAsGuest,
     );
@@ -185,7 +185,7 @@ void main() {
     session.continueAsGuest();
     final router = buildAppRouter(
       session: session,
-      screens: AppScreens(services),
+      screens: AppScreens(services, signInAgain: () async {}),
       onLoginSuccess: (_) async => session.markAuthenticated(),
       onLogout: session.continueAsGuest,
     );

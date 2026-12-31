@@ -134,6 +134,9 @@ final class WatchHealthKitTests: XCTestCase {
 
         XCTAssertEqual(Set(HealthAccessTypes.read.map(\.identifier)), Set(read))
         XCTAssertEqual(Set(HealthAccessTypes.share.map(\.identifier)), Set(share))
+
+        let dailyRead = try XCTUnwrap(healthKit["dailyRead"] as? [String])
+        XCTAssertEqual(Set(HealthAccessTypes.dailyRead.map(\.identifier)), Set(dailyRead))
     }
 
     func testTheWorkoutConfigurationIsOutdoorOfTheRightType() {

@@ -17,9 +17,11 @@ import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_changes.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
+import 'package:endurain/features/health/repositories/health_metric_settings_repository.dart';
 import 'package:endurain/features/health/repositories/health_sync_settings_repository.dart';
 import 'package:endurain/features/health/services/health_auto_sync_service.dart';
 import 'package:endurain/features/health/services/health_background_sync_adapter.dart';
+import 'package:endurain/features/health/services/health_metric_import_service.dart';
 import 'package:endurain/features/health/services/health_sync_service.dart';
 import 'package:endurain/features/health/services/health_workout_file_builder.dart';
 import 'package:fake_async/fake_async.dart';
@@ -54,6 +56,9 @@ class _FakeUploadQueue extends ActivityUploadQueue {
 /// Records what the service asks of the native background trigger.
 class _FakeBackgroundSync implements HealthBackgroundSyncAdapter {
   final List<bool> scheduled = [];
+
+  /// Whether each of [scheduled] was also for daily health data.
+  final List<bool> scheduledDailyData = [];
   Error? setScheduledError;
 
   /// The times of the background rechecks asked for, in order.
@@ -61,9 +66,13 @@ class _FakeBackgroundSync implements HealthBackgroundSyncAdapter {
   Error? scheduleRecheckError;
 
   @override
-  Future<void> setScheduled(bool scheduled) async {
+  Future<void> setScheduled({
+    required bool workouts,
+    required bool dailyData,
+  }) async {
     if (setScheduledError case final error?) throw error;
-    this.scheduled.add(scheduled);
+    scheduled.add(workouts);
+    scheduledDailyData.add(dailyData);
   }
 
   @override
@@ -77,6 +86,30 @@ class _FakeBackgroundSync implements HealthBackgroundSyncAdapter {
 
   @override
   Future<void> reportFinished({required bool succeeded}) async {}
+}
+
+/// Answers the automatic import of daily health data, tested on its own.
+class _FakeDailyImport implements HealthMetricImportService {
+  /// What [importRecent] tells; `null` while it is off.
+  bool? result;
+  Object? error;
+  int importCount = 0;
+  int deleteCount = 0;
+
+  @override
+  Future<bool?> importRecent() async {
+    importCount++;
+    if (error case final error?) {
+      Error.throwWithStackTrace(error, StackTrace.current);
+    }
+    return result;
+  }
+
+  @override
+  Future<void> deleteLocalData() async => deleteCount++;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -125,6 +158,8 @@ void main() {
   late _FakeBackgroundSync background;
   late RecordingDiagnostics diagnostics;
   late HealthSyncSettingsRepository settings;
+  late HealthMetricSettingsRepository dailySettings;
+  late _FakeDailyImport dailyImport;
   late HealthSyncService syncService;
   late ConnectionProfile? activeProfile;
   late HealthAutoSyncService service;
@@ -152,6 +187,8 @@ void main() {
       background: background,
       settings: settings,
       importRepository: HealthImportRepository(store: importStore),
+      dailyImport: dailyImport,
+      dailySettings: dailySettings,
       uploadQueue: uploadQueue,
       diagnostics: diagnostics,
       healthSyncEnabled: healthSyncEnabled,
@@ -181,6 +218,11 @@ void main() {
       preferences: FakePreferencesStore(),
       storage: SecureStorageService(),
     );
+    dailySettings = HealthMetricSettingsRepository(
+      preferences: FakePreferencesStore(),
+      storage: SecureStorageService(),
+    );
+    dailyImport = _FakeDailyImport();
     activeProfile = profile;
     syncService = makeSyncService();
     service = makeService();
@@ -240,7 +282,7 @@ void main() {
       expect(await settings.isAutoSyncEnabled(profile.id), isTrue);
       expect(
         diagnostics.single(DiagnosticsEvents.healthBackgroundScheduleFailed),
-        containsPair('scheduled', true),
+        containsPair('workouts', true),
       );
     });
 
@@ -635,6 +677,8 @@ void main() {
       expect(await settings.workoutChangesToken('profile-3'), isNull);
       expect(await importStore.listProfileIds(), isEmpty);
       expect(background.scheduled, [false]);
+      expect(background.scheduledDailyData, [false]);
+      expect(dailyImport.deleteCount, 1);
     });
   });
 
@@ -700,6 +744,105 @@ void main() {
         diagnostics.single(DiagnosticsEvents.healthBackgroundSyncFailed),
         isNotEmpty,
       );
+      expect(background.scheduled, isEmpty);
+    });
+  });
+
+  group('daily health data', () {
+    test('has a setting of its own', () async {
+      expect(await service.isDailyDataEnabled(), isFalse);
+
+      await service.setDailyDataEnabled(true);
+
+      expect(await service.isDailyDataEnabled(), isTrue);
+      expect(await service.isEnabled(), isFalse);
+      expect(adapter.requestBackgroundReadAccessCallCount, 1);
+      expect(background.scheduled, [false]);
+      expect(background.scheduledDailyData, [true]);
+
+      activeProfile = null;
+      expect(await service.isDailyDataEnabled(), isFalse);
+    });
+
+    test('switching one off leaves the trigger on for the other', () async {
+      await enable();
+      await service.setDailyDataEnabled(true);
+
+      await service.setEnabled(false);
+
+      expect(background.scheduled, [true, false]);
+      expect(background.scheduledDailyData, [true, true]);
+    });
+
+    test('is off although the access of the other cannot be read', () async {
+      await enable();
+      await service.setDailyDataEnabled(true);
+      adapter.backgroundReadAccessError = StateError('gone');
+
+      await service.setDailyDataEnabled(false);
+
+      expect(await service.isDailyDataEnabled(), isFalse);
+      expect(await service.isEnabled(), isTrue);
+      expect(background.scheduledDailyData.last, isFalse);
+    });
+
+    test('is switched off without a look at the access', () async {
+      await service.setDailyDataEnabled(true);
+      adapter.backgroundReadAccessError = StateError('gone');
+
+      await service.setDailyDataEnabled(false);
+
+      expect(background.scheduledDailyData, [true, false]);
+      expect(diagnostics.events, isEmpty);
+    });
+
+    test('is imported with the workouts switched off', () async {
+      dailyImport.result = true;
+
+      expect(await service.syncOnResume(), isNull);
+      expect(await service.syncInBackground(), isTrue);
+
+      expect(dailyImport.importCount, 2);
+      expect(adapter.readWorkoutsCallCount, 0);
+      // The background run leaves the trigger as it was.
+      expect(background.scheduled, [false]);
+      expect(background.scheduledDailyData, [true]);
+    });
+
+    test('is imported when the pass over workouts fails', () async {
+      await enable();
+      dailyImport.result = true;
+      adapter.readWorkoutsError = const AppException(
+        AppErrorCode.healthReadFailed,
+      );
+
+      await expectLater(service.syncOnResume(), throwsA(isA<AppException>()));
+
+      expect(dailyImport.importCount, 1);
+      expect(background.scheduled, [true]);
+      expect(background.scheduledDailyData, [true]);
+    });
+
+    test('does not keep workouts from being imported when it fails', () async {
+      await enable();
+      adapter.workouts = [makeWorkout('w1')];
+      dailyImport.error = const AppException(
+        AppErrorCode.healthDataImportFailed,
+      );
+
+      await expectLater(service.syncOnResume(), throwsA(isA<AppException>()));
+
+      expect(
+        await importStore.isImported(profileId: profile.id, sourceId: 'w1'),
+        isTrue,
+      );
+      expect(background.scheduledDailyData, [true]);
+    });
+
+    test('that did not go through fails the background run', () async {
+      dailyImport.result = false;
+
+      expect(await service.syncInBackground(), isFalse);
       expect(background.scheduled, isEmpty);
     });
   });

@@ -39,6 +39,48 @@ void main() {
     secureStorage: SecureStorageService(),
   );
 
+  testWidgets('offers the import of daily health data to signed-in users', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final localeController = buildLocaleController();
+    addTearDown(localeController.dispose);
+
+    Future<void> pumpSettings({
+      required bool isGuest,
+      required bool healthSyncEnabled,
+    }) async {
+      await tester.pumpWidget(
+        AdaptiveApp(
+          key: UniqueKey(),
+          title: 'Test',
+          home: SettingsScreen(
+            destinations: placeholderSettingsDestinations(
+              dailyHealthData: (context) => const Text('the import'),
+            ),
+            healthSyncEnabled: healthSyncEnabled,
+            isGuest: isGuest,
+            controller: buildSettingsController(),
+            localeController: localeController,
+            urlLauncherService: FakeUrlLauncherService(launched: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pumpSettings(isGuest: true, healthSyncEnabled: true);
+    expect(find.text(l10n.healthDataTitle), findsNothing);
+    await pumpSettings(isGuest: false, healthSyncEnabled: false);
+    expect(find.text(l10n.healthDataTitle), findsNothing);
+
+    await pumpSettings(isGuest: false, healthSyncEnabled: true);
+    await tester.tap(find.text(l10n.healthDataTitle));
+    await tester.pumpAndSettle();
+    expect(find.text('the import'), findsOneWidget);
+  });
+
   testWidgets('SettingsScreen shows navigation and package version', (
     tester,
   ) async {

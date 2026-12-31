@@ -37,7 +37,7 @@ void main() {
     test('reads the version from the server it is given', () async {
       final service = serviceAnswering(
         http.Response(
-          '{"name":"Endurain API","version":"v0.22.0-beta1",'
+          '{"name":"Endurain API","version":"v2027.1.0-beta1",'
           '"license":{"name":"AGPL-3.0"}}',
           200,
         ),
@@ -47,7 +47,7 @@ void main() {
         serverUrl: 'https://example.test',
       );
 
-      expect(version, const ServerVersion(0, 22, 0));
+      expect(version, const ServerVersion(2027, 1, 0));
     });
 
     test('falls back to the stored server URL', () async {
@@ -107,7 +107,7 @@ void main() {
   group('ServerVersionService.ensureSupported', () {
     test('passes for a supported server', () async {
       final service = serviceAnswering(
-        http.Response('{"version":"v0.22.0"}', 200),
+        http.Response('{"version":"v2027.1.0"}', 200),
       );
 
       await service.ensureSupported(serverUrl: 'https://example.test');
@@ -115,7 +115,7 @@ void main() {
 
     test('refuses an older server and names its version', () async {
       final service = serviceAnswering(
-        http.Response('{"version":"v0.21.0"}', 200),
+        http.Response('{"version":"v0.22.3"}', 200),
       );
 
       await expectLater(
@@ -127,7 +127,7 @@ void main() {
                 'code',
                 AppErrorCode.serverVersionUnsupported,
               )
-              .having((error) => error.details, 'details', '0.21.0'),
+              .having((error) => error.details, 'details', '0.22.3'),
         ),
       );
     });

@@ -18,6 +18,7 @@ import 'package:endurain/features/activity/widgets/activity_type_label.dart';
 import 'package:endurain/features/activity/widgets/start_countdown_dialog.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
+import 'package:endurain/shared/state/measurement_system_scope.dart';
 import 'package:flutter/widgets.dart';
 
 /// The recording UI that sits on top of the map: the start/pause/stop controls

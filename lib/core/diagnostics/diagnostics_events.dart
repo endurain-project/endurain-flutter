@@ -94,6 +94,10 @@ class DiagnosticsEvents {
   static const String healthInstallProviderRequested =
       'health.install_provider_requested';
   static const String healthReadWorkouts = 'health.read_workouts';
+  static const String healthDailyImportFinished =
+      'health.daily_import_finished';
+  static const String healthDailyImportFailed = 'health.daily_import_failed';
+  static const String healthReadDailyData = 'health.read_daily_data';
   static const String healthHeartRateSeriesFailed =
       'health.heart_rate_series_failed';
   static const String healthLoadStatusFailed = 'health.load_status_failed';

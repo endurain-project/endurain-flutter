@@ -167,6 +167,30 @@ class AppLocalizationsFi extends AppLocalizations {
   String get errorHealthReadFailed => 'Terveystietoja ei voitu lukea';
 
   @override
+  String get errorHealthRecordsLoadFailed =>
+      'Terveystietojasi ei voitu ladata. Yritä uudelleen.';
+
+  @override
+  String get errorHealthRecordsSaveFailed =>
+      'Muutosta ei voitu tallentaa. Yritä uudelleen.';
+
+  @override
+  String get errorHealthEntryChanged =>
+      'Tätä muutettiin sillä välin muualla. Tarkista se ja tallenna uudelleen.';
+
+  @override
+  String get errorHealthEntryExists =>
+      'Sinulla on jo oma merkintä tälle päivälle. Muuta sitä tallentamalla uudelleen.';
+
+  @override
+  String get errorHealthEntryInvalid =>
+      'Palvelin ei hyväksynyt näitä arvoja. Tarkista ne ja yritä uudelleen.';
+
+  @override
+  String get errorHealthFastOverlaps =>
+      'Tämä paasto menee päällekkäin toisen kanssa, tai toinen paasto on vielä käynnissä.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Treeniä ei voitu tallentaa terveystietoihin';
 
@@ -1605,6 +1629,710 @@ class AppLocalizationsFi extends AppLocalizations {
   String get healthSyncRestore => 'Palauta';
 
   @override
+  String get healthTab => 'Terveys';
+
+  @override
+  String get healthGroupRecovery => 'Palautuminen';
+
+  @override
+  String get healthGroupBody => 'Keho';
+
+  @override
+  String get healthGroupHabits => 'Päivittäiset tavat';
+
+  @override
+  String get healthMetricSleep => 'Uni';
+
+  @override
+  String get healthMetricRestingHeartRate => 'Leposyke';
+
+  @override
+  String get healthMetricOvernightHrv => 'Yön HRV';
+
+  @override
+  String get healthMetricSkinTemperature => 'Ihon lämpötila';
+
+  @override
+  String get healthMetricWeight => 'Paino';
+
+  @override
+  String get healthMetricSteps => 'Askeleet';
+
+  @override
+  String get healthMetricWater => 'Vesi';
+
+  @override
+  String get healthMetricFasting => 'Paasto';
+
+  @override
+  String get healthMetricBowelMovements => 'Suolentoiminta';
+
+  @override
+  String get healthFromBaseline => 'Verrattuna tavanomaiseen tasoosi';
+
+  @override
+  String get healthNoDataToday => 'Ei tietoja tänään';
+
+  @override
+  String get healthNoDataYet => 'Ei vielä tietoja';
+
+  @override
+  String healthTarget(String value) {
+    return 'Tavoite: $value';
+  }
+
+  @override
+  String get healthNoTarget => 'Ei tavoitetta';
+
+  @override
+  String healthShareOfTarget(String percent, String target) {
+    return '$percent tavoitteesta $target';
+  }
+
+  @override
+  String get healthBmi => 'BMI';
+
+  @override
+  String healthBmiValue(String value) {
+    return 'BMI $value';
+  }
+
+  @override
+  String get healthToday => 'Tänään';
+
+  @override
+  String get healthYesterday => 'Eilen';
+
+  @override
+  String healthCountToday(String count) {
+    return '$count tänään';
+  }
+
+  @override
+  String get healthLastFast => 'Viimeisin paasto';
+
+  @override
+  String get healthNotFasting => 'Ei paastoa';
+
+  @override
+  String get healthRangeWeek => '7 pv';
+
+  @override
+  String get healthRangeMonth => '30 pv';
+
+  @override
+  String get healthRangeQuarter => '90 pv';
+
+  @override
+  String get healthRangeYear => 'Vuosi';
+
+  @override
+  String get healthRangeAll => 'Kaikki';
+
+  @override
+  String healthAveragePerDay(String period) {
+    return 'Keskiarvo päivässä, $period';
+  }
+
+  @override
+  String healthAverageOver(String period) {
+    return 'Keskiarvo, $period';
+  }
+
+  @override
+  String healthLatest(String day) {
+    return 'Viimeisin, $day';
+  }
+
+  @override
+  String get healthBestDay => 'Paras päivä';
+
+  @override
+  String get healthBestWeek => 'Paras viikko';
+
+  @override
+  String get healthBestMonth => 'Paras kuukausi';
+
+  @override
+  String get healthLongestNight => 'Pisin yö';
+
+  @override
+  String get healthLowest => 'Alin';
+
+  @override
+  String get healthHighest => 'Ylin';
+
+  @override
+  String get healthDaysOnTarget => 'Tavoitepäivät';
+
+  @override
+  String healthDaysOnTargetValue(String count, String total) {
+    return '$count/$total';
+  }
+
+  @override
+  String get healthWeightChange => 'Muutos';
+
+  @override
+  String get healthBodyFat => 'Kehon rasva';
+
+  @override
+  String get healthDays => 'Päivät';
+
+  @override
+  String get healthNights => 'Yöt';
+
+  @override
+  String get healthEntries => 'Merkinnät';
+
+  @override
+  String get healthFasts => 'Paastot';
+
+  @override
+  String healthMoreSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count muuta lähdettä',
+      one: '$count muu lähde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSourceManual => 'Syötetty Endurainissa';
+
+  @override
+  String healthSourceVia(String origin, String app) {
+    return '$origin sovelluksen $app kautta';
+  }
+
+  @override
+  String get healthSourceUnnamed => 'Nimetön lähde';
+
+  @override
+  String get healthWeeklyAverages =>
+      'Jokainen piste on yhden viikon keskimääräinen päivä.';
+
+  @override
+  String get healthMonthlyAverages =>
+      'Jokainen piste on yhden kuukauden keskimääräinen päivä.';
+
+  @override
+  String healthLimitedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Palvelimesi näyttää terveystiedot viimeisten $count päivän ajalta.',
+      one: 'Palvelimesi näyttää terveystiedot viimeisen $count päivän ajalta.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthChartSummary(
+    String metric,
+    String period,
+    String average,
+    String lowest,
+    String highest,
+  ) {
+    return '$metric, $period. Keskiarvo $average, alin $lowest, ylin $highest.';
+  }
+
+  @override
+  String healthTrendSummary(String metric) {
+    return '$metric, viimeaikainen kehitys';
+  }
+
+  @override
+  String get healthNoRecords => 'Ei merkintöjä tällä aikavälillä';
+
+  @override
+  String get healthGuestTitle => 'Terveystietosi yhdessä paikassa';
+
+  @override
+  String get healthGuestMessage =>
+      'Kirjaudu Endurain-palvelimelle nähdäksesi unesi, painosi, askeleesi ja paljon muuta.';
+
+  @override
+  String get healthServerTooOldTitle => 'Päivitä palvelimesi';
+
+  @override
+  String healthServerTooOldMessage(String version) {
+    return 'Terveystietosi näkyvät tässä, kun palvelimesi on päivitetty. Sen Endurain-versio on $version.';
+  }
+
+  @override
+  String get healthEmptyTitle => 'Ei vielä terveystietoja';
+
+  @override
+  String get healthLoadFailedTitle => 'Terveystietojasi ei voitu ladata';
+
+  @override
+  String get healthRefreshFailed =>
+      'Päivitys ei onnistunut. Nämä arvot ovat aiemmilta ajoilta.';
+
+  @override
+  String healthAsleepBetween(String start, String end) {
+    return 'Unessa, $start–$end';
+  }
+
+  @override
+  String get healthAsleep => 'Unessa';
+
+  @override
+  String healthSleepScore(String score) {
+    return 'Pisteet: $score';
+  }
+
+  @override
+  String healthSleepScoreByEndurain(String score) {
+    return 'Pisteet: $score, Endurainin laskema';
+  }
+
+  @override
+  String get healthStageAwake => 'Hereillä';
+
+  @override
+  String get healthStageRem => 'REM';
+
+  @override
+  String get healthStageLight => 'Kevyt';
+
+  @override
+  String get healthStageDeep => 'Syvä';
+
+  @override
+  String healthAwakeTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kertaa',
+      one: '$count kerta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthStageChart(String start, String end) {
+    return 'Univaiheet, $start–$end';
+  }
+
+  @override
+  String get healthDuringTheNight => 'Yön aikana';
+
+  @override
+  String get healthHeartRate => 'Syke';
+
+  @override
+  String get healthBloodOxygen => 'Veren happi';
+
+  @override
+  String get healthBreathing => 'Hengitys';
+
+  @override
+  String get healthHrvRmssd => 'HRV (rMSSD)';
+
+  @override
+  String get healthHrvSdnn => 'HRV (SDNN)';
+
+  @override
+  String healthLowToHigh(String low, String high) {
+    return '$low – $high';
+  }
+
+  @override
+  String healthLowestValue(String value) {
+    return 'Alin: $value';
+  }
+
+  @override
+  String get healthHrvBalanced => 'Tasapainossa';
+
+  @override
+  String get healthHrvUnbalanced => 'Epätasapainossa';
+
+  @override
+  String get healthHrvLow => 'Matala';
+
+  @override
+  String get healthHrvPoor => 'Heikko';
+
+  @override
+  String get healthFastInProgress => 'Paasto käynnissä';
+
+  @override
+  String healthFastStarted(String time) {
+    return 'Aloitettu: $time';
+  }
+
+  @override
+  String healthFastReachesTarget(String time) {
+    return 'Tavoite täyttyy: $time';
+  }
+
+  @override
+  String get healthFastTargetReached => 'Tavoite saavutettu';
+
+  @override
+  String get healthFastTotal => 'Paastot';
+
+  @override
+  String get healthFastStreak => 'Nykyinen putki';
+
+  @override
+  String get healthFastLongestStreak => 'Pisin putki';
+
+  @override
+  String get healthFastAverage => 'Keskimääräinen kesto';
+
+  @override
+  String get healthFastTime => 'Kokonaisaika';
+
+  @override
+  String get healthFastCompletion => 'Loppuun viedyt';
+
+  @override
+  String healthDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count päivää',
+      one: '$count päivä',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthFastOneMealADay => 'Yksi ateria päivässä';
+
+  @override
+  String get healthFastCustom => 'Mukautettu';
+
+  @override
+  String get healthFastStatusInProgress => 'Käynnissä';
+
+  @override
+  String get healthFastStatusCompleted => 'Valmis';
+
+  @override
+  String get healthFastStatusBroken => 'Keskeytetty';
+
+  @override
+  String get healthFastStatusCancelled => 'Peruutettu';
+
+  @override
+  String get healthFastsEmpty => 'Ei vielä paastoja';
+
+  @override
+  String healthBristolType(String type) {
+    return 'Bristol-tyyppi $type';
+  }
+
+  @override
+  String get healthStoolBrown => 'Ruskea';
+
+  @override
+  String get healthStoolDarkBrown => 'Tummanruskea';
+
+  @override
+  String get healthStoolLightBrown => 'Vaaleanruskea';
+
+  @override
+  String get healthStoolYellow => 'Keltainen';
+
+  @override
+  String get healthStoolGreen => 'Vihreä';
+
+  @override
+  String get healthStoolBlack => 'Musta';
+
+  @override
+  String get healthStoolRed => 'Punainen';
+
+  @override
+  String get healthStoolWhite => 'Valkoinen';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return '$value tähän mennessä';
+  }
+
+  @override
+  String get healthAddComposition => 'Lisää kehonkoostumus';
+
+  @override
+  String get healthAddStages => 'Lisää univaiheet';
+
+  @override
+  String get healthEnterTotal => 'Syötä kokonaismäärä';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label ($unit)';
+  }
+
+  @override
+  String get healthTimeInFuture => 'Tämä ajankohta on tulevaisuudessa.';
+
+  @override
+  String get healthWaterTotal => 'Päivän kokonaismäärä';
+
+  @override
+  String get healthFastLength => 'Kesto';
+
+  @override
+  String get healthOrderUnsavedTitle => 'Hylätäänkö uusi järjestys?';
+
+  @override
+  String get healthOrderUnsavedMessage => 'Et ole vielä tallentanut sitä.';
+
+  @override
+  String get healthLogTitle => 'Mitä haluat kirjata?';
+
+  @override
+  String get healthLogEntry => 'Lisää merkintä';
+
+  @override
+  String healthLogMetric(String metric) {
+    return 'Kirjaa: $metric';
+  }
+
+  @override
+  String get healthEditEntry => 'Muokkaa merkintää';
+
+  @override
+  String get healthDeleteEntry => 'Poista merkintä';
+
+  @override
+  String get healthDeleteTitle => 'Poistetaanko tämä merkintä?';
+
+  @override
+  String get healthDeleteMessage =>
+      'Se poistetaan palvelimeltasi. Tätä ei voi kumota.';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return 'Se poistetaan palvelimeltasi, ei lähteestä $source. Tätä ei voi kumota.';
+  }
+
+  @override
+  String get healthDelete => 'Poista';
+
+  @override
+  String get healthDay => 'Päivä';
+
+  @override
+  String get healthWokeUpOn => 'Heräämispäivä';
+
+  @override
+  String get healthEmptyMessage =>
+      'Lisää ensimmäinen merkintäsi tai tuo se, mitä puhelimessasi jo on.';
+
+  @override
+  String healthSaveValue(String value) {
+    return 'Tallenna $value';
+  }
+
+  @override
+  String get healthFieldRequired => 'Syötä arvo.';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return 'Syötä arvo väliltä $lowest–$highest.';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return 'Tallennetaan omana merkintänäsi. Endurain käyttää sitä silloin lähteen $source sijaan, ellet aseta lähdettä $source ensimmäiseksi lähteiden järjestyksessä.';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return '$value tähän mennessä, lähde: $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => 'Kehon vesi';
+
+  @override
+  String get healthMuscleMass => 'Lihasmassa';
+
+  @override
+  String get healthBoneMass => 'Luumassa';
+
+  @override
+  String get healthFellAsleep => 'Nukahtaminen';
+
+  @override
+  String get healthWokeUp => 'Herääminen';
+
+  @override
+  String get healthTimeAsleep => 'Uniaika';
+
+  @override
+  String get healthHours => 'Tunnit';
+
+  @override
+  String get healthMinutes => 'Minuutit';
+
+  @override
+  String get healthSleepTooLong => 'Tämä on pidempi kuin yö.';
+
+  @override
+  String get healthStagesTooLong =>
+      'Syvä uni, kevyt uni ja REM-uni ovat yhteensä enemmän kuin uniaika.';
+
+  @override
+  String get healthNotSet => 'Ei asetettu';
+
+  @override
+  String get healthDateTime => 'Päivämäärä ja aika';
+
+  @override
+  String get healthStoolType => 'Bristolin ulostetyyppi';
+
+  @override
+  String get healthBristol1 => '1. Erillisiä kovia kokkareita';
+
+  @override
+  String get healthBristol2 => '2. Makkaramainen, kokkareinen';
+
+  @override
+  String get healthBristol3 => '3. Makkaramainen, halkeileva';
+
+  @override
+  String get healthBristol4 => '4. Makkaramainen, sileä ja pehmeä';
+
+  @override
+  String get healthBristol5 => '5. Pehmeitä, selvärajaisia paloja';
+
+  @override
+  String get healthBristol6 => '6. Soseinen, repaleiset reunat';
+
+  @override
+  String get healthBristol7 => '7. Nestemäinen';
+
+  @override
+  String get healthStoolColor => 'Väri';
+
+  @override
+  String get healthNotes => 'Muistiinpanot';
+
+  @override
+  String get healthStartFast => 'Aloita paasto';
+
+  @override
+  String get healthEditFast => 'Muokkaa paastoa';
+
+  @override
+  String get healthFastType => 'Paaston tyyppi';
+
+  @override
+  String get healthFastStart => 'Alku';
+
+  @override
+  String get healthFastEnd => 'Loppu';
+
+  @override
+  String get healthFastResult => 'Tulos';
+
+  @override
+  String get healthFastEndBeforeStart => 'Lopun on oltava alun jälkeen.';
+
+  @override
+  String get healthCompleteFast => 'Päätä paasto';
+
+  @override
+  String get healthBreakFast => 'Lopeta etuajassa';
+
+  @override
+  String get healthBreakFastTitle => 'Lopetetaanko tämä paasto etuajassa?';
+
+  @override
+  String get healthBreakFastMessage =>
+      'Se päättyy nyt ja tallennetaan keskeytettynä.';
+
+  @override
+  String get healthCancelFast => 'Peruuta paasto';
+
+  @override
+  String get healthCancelFastTitle => 'Peruutetaanko tämä paasto?';
+
+  @override
+  String get healthCancelFastMessage =>
+      'Se päättyy nyt ja tallennetaan peruutettuna.';
+
+  @override
+  String get healthKeepFasting => 'Jatka paastoa';
+
+  @override
+  String get healthSetTarget => 'Aseta tavoite';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return 'Tavoite: $metric';
+  }
+
+  @override
+  String get healthTargetPerDay => 'Päivässä';
+
+  @override
+  String get healthTargetHint => 'Jätä tyhjäksi, jos et halua tavoitetta.';
+
+  @override
+  String get healthUsed => 'Käytössä';
+
+  @override
+  String get healthDaySourcesNote =>
+      'Endurain käyttää järjestyksesi ensimmäistä lähdettä, jossa on arvo.';
+
+  @override
+  String get healthChangeOrder => 'Muuta lähteiden järjestystä';
+
+  @override
+  String get healthSources => 'Lähteet';
+
+  @override
+  String get healthSourcesSubtitle =>
+      'Mistä tietosi tulevat ja mitä käytetään ensin';
+
+  @override
+  String get healthSourcesOrderNote =>
+      'Kun päivällä on useita arvoja, käytetään tämän luettelon ensimmäistä lähdettä, jossa on arvo. Tämä koskee myös menneitä päiviä.';
+
+  @override
+  String get healthSaveOrder => 'Tallenna järjestys';
+
+  @override
+  String get healthOrderSaved => 'Järjestys tallennettu.';
+
+  @override
+  String get healthYourSources => 'Omat lähteesi';
+
+  @override
+  String healthSourceSince(String date) {
+    return 'Alkaen: $date';
+  }
+
+  @override
+  String get healthRenameSource => 'Nimeä lähde uudelleen';
+
+  @override
+  String get healthSourceName => 'Nimi';
+
+  @override
+  String get healthSourceNameHint =>
+      'Jätä tyhjäksi, jos haluat käyttää sovelluksen omaa nimeä.';
+
+  @override
   String get sensorsTitle => 'Anturit';
 
   @override
@@ -1781,19 +2509,74 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String unitKilogram(String value) {
+    return '$value kg';
+  }
+
+  @override
+  String unitPound(String value) {
+    return '$value lb';
+  }
+
+  @override
+  String unitMilliliter(String value) {
+    return '$value ml';
+  }
+
+  @override
+  String unitFluidOunce(String value) {
+    return '$value fl oz';
+  }
+
+  @override
+  String unitMilliseconds(String value) {
+    return '$value ms';
+  }
+
+  @override
+  String unitDegreeCelsius(String value) {
+    return '$value °C';
+  }
+
+  @override
+  String unitDegreeFahrenheit(String value) {
+    return '$value °F';
+  }
+
+  @override
+  String unitPerMinute(String value) {
+    return '$value/min';
+  }
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '$hours t $minutes min';
+  }
+
+  @override
+  String durationHours(String hours) {
+    return '$hours t';
+  }
+
+  @override
+  String durationMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
   String get unitsTitle => 'Yksiköt';
 
   @override
-  String get unitsSubtitle => 'Matkan, nopeuden ja korkeuden yksiköt';
+  String get unitsSubtitle => 'Matkan, nopeuden, korkeuden ja painon yksiköt';
 
   @override
   String get unitsSystemDefault => 'Seuraa laitteen aluetta';
 
   @override
-  String get unitsMetric => 'Metrinen (km)';
+  String get unitsMetric => 'Metrinen (km, kg)';
 
   @override
-  String get unitsImperial => 'Brittiläinen (mi)';
+  String get unitsImperial => 'Brittiläinen (mi, lb)';
 
   @override
   String get errorInsecureRedirectRejected =>
@@ -1976,4 +2759,245 @@ class AppLocalizationsFi extends AppLocalizations {
   ) {
     return 'Kierros $lap. Aika $duration. Matka $distance. $lapMetric.';
   }
+
+  @override
+  String get errorHealthDataAppIdentityRequired =>
+      'Kirjaudu uudelleen sisään tuodaksesi terveystietosi.';
+
+  @override
+  String get errorHealthDataImportFailed =>
+      'Terveystietojasi ei voitu tuoda. Yritä uudelleen.';
+
+  @override
+  String get errorHealthDataRefused => 'Palvelin ei hyväksynyt tätä arvoa.';
+
+  @override
+  String get errorHealthDataSourceLimit =>
+      'Tililläsi on jo terveystietoja niin monesta sovelluksesta kuin palvelin sallii. Uuden sovelluksen tietoja ei voi tuoda.';
+
+  @override
+  String get healthDataTitle => 'Päivittäiset terveystiedot';
+
+  @override
+  String get healthDataSettingsSubtitle => 'Tuo askeleet, uni, paino ja vesi';
+
+  @override
+  String healthDataSetupIntro(String store) {
+    return 'Valitse, mitä Endurain saa lukea sovelluksesta $store ja lähettää palvelimellesi. Mitään ei lähetetä ennen kuin aloitat tuonnin tai otat automaattisen tuonnin käyttöön.';
+  }
+
+  @override
+  String get healthDataTotalPerDay => 'Päivän kokonaismäärä';
+
+  @override
+  String get healthDataSleepAndRecovery => 'Uni ja palautuminen';
+
+  @override
+  String get healthDataSleepDescription =>
+      'Univaiheet, syke, leposyke, HRV, veren happi, hengitys ja ihon lämpötila yön ajalta';
+
+  @override
+  String get healthDataWeightDescription =>
+      'Mukana kehon rasva, jos se on mitattu';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Mukana kehon rasva ja kehon vesi, jos ne on mitattu';
+
+  @override
+  String get healthDataHowFarBack => 'Kuinka kaukaa';
+
+  @override
+  String get healthDataRange90Days => 'Viimeiset 90 päivää';
+
+  @override
+  String healthDataSentTo(String server, String store) {
+    return 'Lähetetään palvelimelle $server. Endurain ei tässä koskaan muuta sovelluksen $store tietoja.';
+  }
+
+  @override
+  String get healthDataContinue => 'Jatka';
+
+  @override
+  String get healthDataAutoSubtitle =>
+      'Kun sovellus avautuu ja, jos se on sallittu, taustalla';
+
+  @override
+  String get healthDataWhatToImport => 'Mitä tuodaan';
+
+  @override
+  String get healthDataNothingSelected => 'Mitään ei ole valittu';
+
+  @override
+  String healthDataCountStepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Askelpäivää',
+      one: 'Askelpäivä',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uniyötä',
+      one: 'Uniyö',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Painomittausta',
+      one: 'Painomittaus',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWaterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vedenjuontipäivää',
+      one: 'Vedenjuontipäivä',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDataNotImported => 'Ei vielä tuotu';
+
+  @override
+  String healthDataStepsValue(int steps, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$formatted askelta',
+      one: '$formatted askel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataSleepValue(String duration) {
+    return '$duration unta';
+  }
+
+  @override
+  String healthDataWaterValue(String volume) {
+    return '$volume vettä';
+  }
+
+  @override
+  String get healthDataImport => 'Tuo';
+
+  @override
+  String healthDataImportFrom(String store) {
+    return 'Tuo sovelluksesta $store';
+  }
+
+  @override
+  String healthDataImportDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tuo $count päivää',
+      one: 'Tuo $count päivä',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataImporting(int done, int total) {
+    return 'Tuodaan: $done/$total päivää';
+  }
+
+  @override
+  String get healthDataStop => 'Lopeta';
+
+  @override
+  String get healthDataStopping => 'Lopetetaan…';
+
+  @override
+  String get healthDataUpToDate => 'Ajan tasalla';
+
+  @override
+  String healthDataLastImport(String dateTime) {
+    return 'Viimeisin tuonti: $dateTime';
+  }
+
+  @override
+  String get healthDataNotFinished => 'Viimeisin tuonti jäi kesken';
+
+  @override
+  String get healthDataNoneFound =>
+      'Näiltä päiviltä ei löytynyt terveystietoja.';
+
+  @override
+  String get healthDataAccessMayBeOffIos =>
+      'Endurainin käyttöoikeus voi olla pois päältä. iOS ei kerro sitä sovelluksille.';
+
+  @override
+  String get healthDataHowToChangeIos =>
+      'Avaa Terveys-sovellus, napauta profiilikuvaasi, sitten Sovellukset ja palvelut, ja valitse Endurain. Laita päälle tiedot, jotka haluat tuoda.';
+
+  @override
+  String healthDataNotAllowed(String kinds) {
+    return 'Ei sallittu Health Connectissa: $kinds';
+  }
+
+  @override
+  String get healthDataHistoryLimitAndroid =>
+      'Health Connect jakaa vanhemmat päivät vain, jos sallit kohdan ”Aiempien tietojen käyttö”.';
+
+  @override
+  String get healthDataHistoryLimitIos =>
+      'Vanhempia päiviä ei näytetä, koska Endurain saa lukea vain viimeaikaista Terveys-historiaasi. Tuodaksesi ne avaa Terveys-sovellus, napauta profiilikuvaasi, sitten Sovellukset ja palvelut, valitse Endurain ja salli sen lukea koko historiasi.';
+
+  @override
+  String healthDataServerLimit(String date) {
+    return 'Palvelimesi ottaa vastaan terveystietoja päivämäärästä $date alkaen.';
+  }
+
+  @override
+  String healthDataReadSoFar(String date) {
+    return 'Päivät päivämäärästä $date alkaen. Tuonti kattaa koko aikavälin.';
+  }
+
+  @override
+  String get healthDataImportedEmpty => 'Mitään ei ole vielä tuotu.';
+
+  @override
+  String get healthDataInstallDescription =>
+      'Health Connect tarvitaan terveystietojen tuomiseen. Asenna tai päivitä se jatkaaksesi.';
+
+  @override
+  String get healthDataSignInTitle => 'Kirjaudu uudelleen tuodaksesi tietoja';
+
+  @override
+  String get healthDataSignInMessage =>
+      'Palvelimesi täytyy tietää, mikä sovellus lähettää nämä tiedot. Kirjauduit sisään ennen kuin Endurain alkoi ilmoittaa sen.';
+
+  @override
+  String get healthDataSignInKeepsData =>
+      'Tallenteesi ja asetuksesi säilyvät tässä puhelimessa.';
+
+  @override
+  String get healthDataSignInButton => 'Kirjaudu sisään uudelleen';
+
+  @override
+  String healthDataFromTo(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get healthDataSkinTemperatureChange => 'Ihon lämpötilan muutos';
 }

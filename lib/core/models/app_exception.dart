@@ -28,10 +28,45 @@ enum AppErrorCode {
   activityUploadNotConfigured,
   fetchProvidersFailed,
   fetchServerSettingsFailed,
+
+  /// The server takes imported health data only from a session that names its
+  /// app, and this one was signed in without. Lasts until the user signs in
+  /// again.
+  healthDataAppIdentityRequired,
+
+  /// The daily health data could not be sent.
+  healthDataImportFailed,
+
+  /// The server does not accept a day's value; sending it again gives the same
+  /// answer.
+  healthDataRefused,
+
+  /// The account already holds health data of the most apps the server takes,
+  /// so it refuses that of another one.
+  healthDataSourceLimit,
+
+  /// Another device changed the health entry, the targets or the order of the
+  /// sources since the user opened them.
+  healthEntryChanged,
+
+  /// The user already has an entry for the day they wanted to add one to.
+  healthEntryExists,
+
+  /// The server does not accept the values of a health entry.
+  healthEntryInvalid,
+
+  /// The fast overlaps another one, or another one is still in progress.
+  healthFastOverlaps,
   healthGpxBuildFailed,
   healthImportFailed,
   healthPermissionDenied,
   healthReadFailed,
+
+  /// The health records on the server could not be read.
+  healthRecordsLoadFailed,
+
+  /// A change to the health records on the server was refused.
+  healthRecordsSaveFailed,
   healthSaveFailed,
 
   /// The health platform is missing or unsupported (for example Health

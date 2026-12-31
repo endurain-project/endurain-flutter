@@ -20,6 +20,8 @@ class HealthConnectAccessTest {
     private var granted = setOf<String>()
     private var grantedFails = false
     private var launchFails = false
+    private var hasSkinTemperature = true
+    private var featuresFail = false
     private val launches = mutableListOf<Set<String>>()
 
     private val channel = HealthConnectAccessChannel(
@@ -31,6 +33,10 @@ class HealthConnectAccessTest {
         launchRequest = {
             if (launchFails) throw SecurityException("Health Connect missing")
             launches.add(it)
+        },
+        hasSkinTemperature = {
+            if (featuresFail) throw IllegalStateException("binder died")
+            hasSkinTemperature
         },
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
         ioDispatcher = Dispatchers.Unconfined,
@@ -48,6 +54,8 @@ class HealthConnectAccessTest {
         assertEquals(contract.getString("name"), HealthConnectAccess.CHANNEL_NAME)
         assertEquals(contract.getString("methodRequest"), HealthConnectAccess.METHOD_REQUEST_PERMISSIONS)
         assertEquals(contract.getString("methodStatus"), HealthConnectAccess.METHOD_PERMISSION_STATUS)
+        assertEquals(contract.getString("methodDailyRequest"), HealthConnectAccess.METHOD_REQUEST_DAILY_PERMISSIONS)
+        assertEquals(contract.getString("methodDailyStatus"), HealthConnectAccess.METHOD_DAILY_PERMISSION_STATUS)
         assertEquals(contract.getString("keyRequested"), HealthConnectAccess.KEY_REQUESTED)
         assertEquals(contract.getString("keyGranted"), HealthConnectAccess.KEY_GRANTED)
         assertEquals(contract.getString("errorUnavailable"), HealthConnectAccess.ERROR_UNAVAILABLE)
@@ -58,6 +66,53 @@ class HealthConnectAccessTest {
     fun permissionSetsMatchTheSharedFixture() {
         assertEquals(fixture.getJSONObject("read").values(), HealthConnectAccess.READ.toSet())
         assertEquals(fixture.getJSONObject("write").values(), HealthConnectAccess.WRITE.toSet())
+        assertEquals(fixture.getJSONObject("dailyRead").values(), HealthConnectAccess.DAILY_READ.toSet())
+    }
+
+    @Test
+    fun theDailyRequestIsItsOwnAndReportsItsOwnSet() {
+        val result = call("requestDailyPermissions")
+        assertEquals(listOf(HealthConnectAccess.DAILY_READ.toSet()), launches)
+
+        granted = setOf("android.permission.health.READ_STEPS")
+        channel.onRequestFinished()
+
+        val status = mapOf(
+            "requested" to HealthConnectAccess.DAILY_READ,
+            "granted" to listOf("android.permission.health.READ_STEPS"),
+        )
+        assertEquals(status, result.value)
+        assertEquals(status, call("dailyPermissionStatus").value)
+    }
+
+    @Test
+    fun theDailyRequestLeavesOutSkinTemperatureWhereHealthConnectLacksIt() {
+        hasSkinTemperature = false
+        val skinTemperature = fixture.getJSONObject("dailyRead").getString("skinTemperature")
+
+        call("requestDailyPermissions")
+
+        assertEquals(listOf(HealthConnectAccess.DAILY_READ.toSet() - skinTemperature), launches)
+    }
+
+    @Test
+    fun theDailyRequestAndStatusFailWhenTheFeaturesCannotBeRead() {
+        featuresFail = true
+        assertEquals("UNAVAILABLE", call("dailyPermissionStatus").errorCode)
+        assertEquals("UNAVAILABLE", call("requestDailyPermissions").errorCode)
+        assertTrue(launches.isEmpty())
+
+        featuresFail = false
+        call("requestDailyPermissions")
+        assertEquals(1, launches.size)
+    }
+
+    @Test
+    fun theDailyRequestIsRejectedWhileTheWorkoutRequestIsShowing() {
+        call("requestPermissions")
+
+        assertEquals("REQUEST_IN_PROGRESS", call("requestDailyPermissions").errorCode)
+        assertEquals(1, launches.size)
     }
 
     @Test

@@ -46,6 +46,7 @@ class AdaptiveListSection extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Card(
+      margin: const EdgeInsets.symmetric(vertical: UIConstants.paddingSmall),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

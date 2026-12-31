@@ -9,7 +9,8 @@
     <string name="activity_recording_alert_channel_name">Opnamemeldingen</string>
     <string name="activity_recording_alert_channel_description">Wordt getoond wanneer een opname stopt terwijl Endurain op de achtergrond draait.</string>
     <string name="health_rationale_title">Gezondheidsgegevens in Endurain</string>
-    <string name="health_rationale_usage">Endurain leest trainingen, routes, hartslag en afstand alleen om activiteiten te importeren: geselecteerde en, met automatisch importeren aan, nieuwe op de achtergrond.</string>
+    <string name="health_rationale_usage">Endurain leest trainingen, routes, hartslag en afstand om activiteiten te importeren: geselecteerde en, met automatisch importeren aan, nieuwe op de achtergrond.</string>
+    <string name="health_rationale_daily">Als je het importeren van dagelijkse gezondheidsgegevens instelt, leest Endurain ook je stappen, slaap, gewicht, lichaamsvet, lichaamsvocht en gedronken water en van elke nacht je hartslag, hartslag in rust, hartslagvariabiliteit, zuurstofgehalte in het bloed, ademhalingsfrequentie en huidtemperatuur. De gegevens die je kiest, worden alleen verzonden naar de Endurain-server waarmee je verbinding maakt.</string>
     <string name="health_rationale_write">Endurain schrijft de trainingen die je opneemt ook met route, afstand en hartslag naar Health Connect. Je kunt dit uitzetten in de instellingen van de app.</string>
     <string name="health_rationale_storage">Gegevens van geselecteerde routes worden op dit apparaat opgeslagen en alleen geüpload naar de Endurain-server waarmee je verbinding maakt.</string>
     <string name="health_rationale_privacy_policy">Privacybeleid</string>

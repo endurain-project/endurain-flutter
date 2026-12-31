@@ -26,6 +26,17 @@ class AppThemeTokens {
   static const info = Color(0xFF378ADD);
   static const goal = Color(0xFF639922);
 
+  // --- Sleep stages, light and dark --------------------------------------
+  // Too alike to tell apart by color alone: always beside the stage's name.
+  static const sleepAwakeLight = Color(0xFF9CA3AF);
+  static const sleepRemLight = Color(0xFF60A5FA);
+  static const sleepLightLight = Color(0xFF2563EB);
+  static const sleepDeepLight = Color(0xFF1E40AF);
+  static const sleepAwakeDark = Color(0xFFA1A1AA);
+  static const sleepRemDark = Color(0xFF93C5FD);
+  static const sleepLightDark = Color(0xFF3B82F6);
+  static const sleepDeepDark = Color(0xFF2563EB);
+
   // --- Neutrals (light) --------------------------------------------------
   static const lightBackground = Color(0xFFF1EFE8);
   static const lightCard = Color(0xFFFFFFFF);

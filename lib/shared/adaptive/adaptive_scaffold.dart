@@ -9,6 +9,7 @@ class AdaptiveScaffold extends StatelessWidget {
     this.title,
     required this.body,
     this.leading,
+    this.actions = const [],
     this.floatingActionButton,
     this.safeArea = true,
   });
@@ -16,6 +17,10 @@ class AdaptiveScaffold extends StatelessWidget {
   final String? title;
   final Widget body;
   final Widget? leading;
+
+  /// Buttons at the end of the title bar, the main one last. Use
+  /// `AdaptiveBarButton`.
+  final List<Widget> actions;
   final Widget? floatingActionButton;
   final bool safeArea;
 
@@ -36,6 +41,9 @@ class AdaptiveScaffold extends StatelessWidget {
             : CupertinoNavigationBar(
                 middle: title == null ? null : Text(title!),
                 leading: leading,
+                trailing: actions.isEmpty
+                    ? null
+                    : Row(mainAxisSize: MainAxisSize.min, children: actions),
               ),
         child: _withFloatingActionButton(content),
       );
@@ -47,6 +55,7 @@ class AdaptiveScaffold extends StatelessWidget {
           : AppBar(
               title: title == null ? null : Text(title!),
               leading: leading,
+              actions: actions,
             ),
       body: _withFloatingActionButton(content),
     );
