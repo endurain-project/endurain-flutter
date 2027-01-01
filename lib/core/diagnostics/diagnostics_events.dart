@@ -133,6 +133,8 @@ class DiagnosticsEvents {
   static const String navigationRedirected = 'nav.redirected';
   static const String navigationTabChanged = 'nav.tab_changed';
   static const String uiErrorShown = 'ui.error_shown';
+  static const String loginSavedServerUnreadable =
+      'login.saved_server_unreadable';
   static const String sessionModeChanged = 'session.mode_changed';
   static const String sessionRevalidateFailed = 'session.revalidate_failed';
   static const String authRefreshFailed = 'auth.refresh_failed';

@@ -27,9 +27,11 @@ class LoginController extends SafeNotifier {
     required this._authCoordinator,
     AppLinksService? appLinksService,
     ServerSettingsSaver? saveServerSettings,
+    Future<String?> Function()? loadSavedServerUrl,
     AppConfig? config,
     DiagnosticsRecorder? diagnostics,
   }) : _saveServerSettings = saveServerSettings,
+       _loadSavedServerUrl = loadSavedServerUrl,
        _appLinksService = appLinksService ?? DefaultAppLinksService(),
        _config = config ?? AppConfig.defaults,
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder();
@@ -37,6 +39,9 @@ class LoginController extends SafeNotifier {
   final AuthCoordinator _authCoordinator;
   final AppLinksService _appLinksService;
   final ServerSettingsSaver? _saveServerSettings;
+
+  /// Reads the address of the server signed in to last, so it is filled in.
+  final Future<String?> Function()? _loadSavedServerUrl;
   final AppConfig _config;
   final DiagnosticsRecorder _diagnostics;
 
@@ -55,6 +60,7 @@ class LoginController extends SafeNotifier {
   List<IdentityProvider> _availableIdPs = const [];
   ServerSettings? _serverSettings;
   String _serverUrl = '';
+  String _serverScheme = 'https';
   String? _discoveredServerUrl;
 
   /// The base URL of the server being signed in to, which can differ from the
@@ -86,6 +92,40 @@ class LoginController extends SafeNotifier {
 
   /// The transport and build configuration for this controller.
   AppConfig get config => _config;
+
+  /// The protocol picked for the server address: `https` or `http`.
+  String get serverScheme => _serverScheme;
+
+  void selectServerScheme(String scheme) {
+    _serverScheme = scheme;
+    notify();
+  }
+
+  /// The server signed in to last, split into its protocol and the rest of the
+  /// address as the server step shows them, or `null` when none is saved.
+  ///
+  /// The address stays saved after a sign-out or an ended session, so signing
+  /// in again does not mean typing it again. An unreadable store is recorded
+  /// and leaves the field empty, as if none were saved.
+  Future<({String scheme, String host})?> savedServer() async {
+    final String? url;
+    try {
+      url = await _loadSavedServerUrl?.call();
+    } catch (error) {
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.loginSavedServerUnreadable,
+        details: diagnosticErrorDetails(error),
+      );
+      return null;
+    }
+    for (final scheme in const ['https', 'http']) {
+      final prefix = '$scheme://';
+      if (url != null && url.startsWith(prefix)) {
+        return (scheme: scheme, host: url.substring(prefix.length));
+      }
+    }
+    return null;
+  }
 
   /// Returns `true` when [rawUrl] uses plain HTTP (not HTTPS) AND the transport
   /// policy permits insecure transport for that URL.

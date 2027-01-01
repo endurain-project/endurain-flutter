@@ -160,6 +160,7 @@ class AppScreens {
         saveServerSettings: _services
             .createMapSettingsRepository()
             .saveFromServerSettings,
+        loadSavedServerUrl: infra.secureStorage.getServerUrl,
         config: _services.config,
         diagnostics: infra.diagnostics,
       ),
