@@ -273,11 +273,58 @@ void main() {
       expect(await service.refreshToken(), isFalse);
 
       expect(controller.isGuest, isTrue);
+      expect(controller.sessionExpired, isTrue);
       expect(diagnostics.details.last, {
         'from': 'authenticated',
         'to': 'guest',
         'reason': 'session_cleared',
       });
+      controller.dispose();
+    });
+
+    test('flags an ended session until the next sign-in', () async {
+      final controller = AuthSessionController(authService: _FakeAuthService());
+      controller.markAuthenticated();
+      controller.continueAsGuest();
+      // Signing out is the user's own doing, not an expiry.
+      expect(controller.sessionExpired, isFalse);
+
+      controller.markAuthenticated();
+      await controller.revalidate();
+      expect(controller.sessionExpired, isTrue);
+
+      controller.markAuthenticated();
+      expect(controller.sessionExpired, isFalse);
+      controller.dispose();
+    });
+
+    test('a sign-out clears the notice of an ended session', () async {
+      final controller = AuthSessionController(authService: _FakeAuthService());
+      controller.markAuthenticated();
+      await controller.revalidate();
+      var notified = false;
+      controller.addListener(() => notified = true);
+
+      // The server ended the session while the sign-out ran: already guest.
+      controller.continueAsGuest();
+
+      expect(controller.sessionExpired, isFalse);
+      expect(notified, isTrue);
+      controller.dispose();
+    });
+
+    test('forgets an ended session once the notice is dismissed', () async {
+      final controller = AuthSessionController(authService: _FakeAuthService());
+      controller.markAuthenticated();
+      await controller.revalidate();
+      var notified = false;
+      controller.addListener(() => notified = true);
+
+      controller.dismissSessionExpired();
+
+      expect(controller.sessionExpired, isFalse);
+      expect(controller.isGuest, isTrue);
+      expect(notified, isTrue);
       controller.dispose();
     });
 
@@ -370,6 +417,7 @@ void main() {
         expect(notified, isTrue);
         expect(controller.isGuest, isTrue);
         expect(controller.mode, isNot(SessionMode.authenticated));
+        expect(controller.sessionExpired, isTrue);
         controller.dispose();
       });
     });

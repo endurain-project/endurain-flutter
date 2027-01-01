@@ -169,6 +169,31 @@ void main() {
     expect(find.text(l10n.serverSignInHintBanner), findsNothing);
   });
 
+  testWidgets('says so when the server ended the session', (tester) async {
+    session.continueAsGuest();
+    await pumpBanner(tester);
+    await tester.tap(find.byTooltip(l10n.serverSignInHintDismiss));
+    await tester.pump();
+
+    // A session the server ends is shown even after the plain hint was hidden.
+    session.markAuthenticated();
+    await tester.runAsync(session.revalidate);
+    await tester.pump();
+
+    expect(find.text(l10n.errorSessionExpired), findsOneWidget);
+    expect(find.text(l10n.serverSignInHintBanner), findsNothing);
+
+    await tester.tap(find.text(l10n.errorSessionExpired));
+    expect(signIns, 1);
+
+    await tester.tap(find.byTooltip(l10n.serverSignInHintDismiss));
+    await tester.pump();
+
+    expect(find.text(l10n.errorSessionExpired), findsNothing);
+    expect(find.text(l10n.serverSignInHintBanner), findsNothing);
+    expect(session.sessionExpired, isFalse);
+  });
+
   testWidgets('keeps the state of the app below as a banner comes and goes', (
     tester,
   ) async {

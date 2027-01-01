@@ -1323,6 +1323,79 @@ void main() {
       expect(diagnostics.events, contains('auth.server_settings_save_failed'));
       controller.dispose();
     });
+
+    group('savedServer', () {
+      LoginController withSaved(
+        Future<String?> Function() load, {
+        DiagnosticsRecorder? diagnostics,
+      }) => LoginController(
+        authCoordinator: _repository(
+          storage: SecureStorageService(),
+          client: MockClient((_) async => fail('No request expected.')),
+        ),
+        appLinksService: const EmptyAppLinksService(),
+        loadSavedServerUrl: load,
+        diagnostics: diagnostics,
+      );
+
+      test('splits the saved address into protocol and the rest', () async {
+        final secure = withSaved(() async => 'https://example.test/endurain');
+        final plain = withSaved(() async => 'http://192.168.1.2:8080');
+
+        expect(await secure.savedServer(), (
+          scheme: 'https',
+          host: 'example.test/endurain',
+        ));
+        expect(await plain.savedServer(), (
+          scheme: 'http',
+          host: '192.168.1.2:8080',
+        ));
+        secure.dispose();
+        plain.dispose();
+      });
+
+      test('is null when no server is saved', () async {
+        final controller = withSaved(() async => null);
+
+        expect(await controller.savedServer(), isNull);
+        controller.dispose();
+      });
+
+      test('is null, and recorded, when storage cannot be read', () async {
+        final diagnostics = RecordingDiagnostics();
+        final controller = withSaved(
+          () async =>
+              throw const AppException(AppErrorCode.secureStorageReadFailed),
+          diagnostics: diagnostics,
+        );
+
+        expect(await controller.savedServer(), isNull);
+        expect(
+          diagnostics.single(DiagnosticsEvents.loginSavedServerUnreadable),
+          {'type': 'AppException', 'code': 'secureStorageReadFailed'},
+        );
+        controller.dispose();
+      });
+    });
+
+    test('keeps the chosen protocol', () {
+      final controller = LoginController(
+        authCoordinator: _repository(
+          storage: SecureStorageService(),
+          client: MockClient((_) async => fail('No request expected.')),
+        ),
+        appLinksService: const EmptyAppLinksService(),
+      );
+      var notified = false;
+      controller.addListener(() => notified = true);
+      expect(controller.serverScheme, 'https');
+
+      controller.selectServerScheme('http');
+
+      expect(controller.serverScheme, 'http');
+      expect(notified, isTrue);
+      controller.dispose();
+    });
   });
 }
 

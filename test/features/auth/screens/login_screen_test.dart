@@ -227,6 +227,26 @@ void main() {
       );
     }
 
+    testWidgets('fills in the server saved at the last sign-in', (
+      tester,
+    ) async {
+      final controller = _controller(
+        client: MockClient((_) async => fail('No request expected.')),
+        loadSavedServerUrl: () async => 'http://example.test:8080',
+      );
+
+      await tester.pumpWidget(_loginScreen(controller: controller));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.widgetWithText(TextFormField, 'example.test:8080'),
+        findsOneWidget,
+      );
+      expect(controller.serverScheme, 'http');
+      expect(find.text('HTTP'), findsWidgets);
+      controller.dispose();
+    });
+
     testWidgets('uses the selected HTTP protocol for a self-hosted server', (
       tester,
     ) async {
@@ -633,9 +653,11 @@ LoginController _controller({
   required http.Client client,
   AppConfig config = AppConfig.defaults,
   String? discoveryDocument,
+  Future<String?> Function()? loadSavedServerUrl,
 }) {
   final storage = SecureStorageService(preferences: FakePreferencesStore());
   return LoginController(
+    loadSavedServerUrl: loadSavedServerUrl,
     authCoordinator: AuthCoordinator(
       authService: AuthService(storage: storage, httpClient: client),
       ssoService: SsoService(storage: storage, httpClient: client),

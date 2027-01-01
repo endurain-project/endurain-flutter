@@ -9,8 +9,9 @@ import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shows a strip above [child] about the server: a warning while the
-/// signed-in server is older than this app supports, a hint to sign in while
-/// no server is signed in, and nothing otherwise.
+/// signed-in server is older than this app supports, a notice when the server
+/// ended the session, a hint to sign in while no server is signed in, and
+/// nothing otherwise.
 class ServerBanner extends StatefulWidget {
   /// Wraps [child], the app's home shell, in the strip driven by [session]
   /// and [compatibility].
@@ -49,10 +50,23 @@ class _ServerBannerState extends State<ServerBanner> {
       listenable: Listenable.merge([widget.session, widget.compatibility]),
       child: widget.child,
       builder: (context, child) {
+        final l10n = AppLocalizations.of(context)!;
+        final session = widget.session;
         final strip = widget.compatibility.unsupportedVersion != null
             ? const _Warning()
-            : widget.session.isGuest && !_hintDismissed
+            : session.isGuest && session.sessionExpired
             ? _SignInHint(
+                message: l10n.errorSessionExpired,
+                onSignIn: widget.onSignIn,
+                onDismiss: () {
+                  // The plain hint would take its place; hide both.
+                  setState(() => _hintDismissed = true);
+                  session.dismissSessionExpired();
+                },
+              )
+            : session.isGuest && !_hintDismissed
+            ? _SignInHint(
+                message: l10n.serverSignInHintBanner,
                 onSignIn: widget.onSignIn,
                 onDismiss: () => setState(() => _hintDismissed = true),
               )
@@ -96,8 +110,13 @@ class _Warning extends StatelessWidget {
 }
 
 class _SignInHint extends StatelessWidget {
-  const _SignInHint({required this.onSignIn, required this.onDismiss});
+  const _SignInHint({
+    required this.message,
+    required this.onSignIn,
+    required this.onDismiss,
+  });
 
+  final String message;
   final VoidCallback onSignIn;
   final VoidCallback onDismiss;
 
@@ -126,7 +145,7 @@ class _SignInHint extends StatelessWidget {
       foreground: colors.onSecondaryContainer,
       materialIcon: Icons.info_outline,
       cupertinoIcon: CupertinoIcons.info_circle,
-      message: l10n.serverSignInHintBanner,
+      message: message,
       onTap: onSignIn,
       trailing: Tooltip(
         message: l10n.serverSignInHintDismiss,

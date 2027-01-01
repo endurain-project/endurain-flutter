@@ -33,7 +33,7 @@ class AuthSessionController extends SafeNotifier {
     // during any API call) must drop the app to guest, not only a resume.
     _sessionEndedSubscription = _authService.sessionEnded.listen((_) {
       if (_mode == SessionMode.authenticated) {
-        _setMode(SessionMode.guest, reason: 'session_cleared');
+        _endSession(reason: 'session_cleared');
       }
     });
   }
@@ -56,8 +56,23 @@ class AuthSessionController extends SafeNotifier {
   /// unavailable). The session may still exist, so [revalidate] retries.
   bool _sessionUnreadable = false;
 
+  /// Set when the server ended the session, rather than the user signing
+  /// out, so the app can say why it is signed out.
+  bool _sessionExpired = false;
+
   SessionMode get mode => _mode;
   bool get isGuest => _mode == SessionMode.guest;
+
+  /// Whether the last session ended because the server no longer accepted it
+  /// (for example after the server's idle or absolute session timeout). Cleared
+  /// by the next sign-in or sign-out and by [dismissSessionExpired].
+  bool get sessionExpired => _sessionExpired;
+
+  /// Hides the notice of an ended session; the app stays signed out.
+  void dismissSessionExpired() {
+    _sessionExpired = false;
+    notify();
+  }
 
   /// Resolves the initial session on launch. A valid server session restores
   /// the authenticated experience; otherwise the app starts local-first in
@@ -95,6 +110,7 @@ class AuthSessionController extends SafeNotifier {
 
   void markAuthenticated() {
     _sessionUnreadable = false;
+    _sessionExpired = false;
     _setMode(SessionMode.authenticated, reason: 'signed_in');
   }
 
@@ -102,6 +118,12 @@ class AuthSessionController extends SafeNotifier {
   /// when a server session expires). Activities keep recording locally and
   /// uploads resume once the user signs in again.
   void continueAsGuest() {
+    if (_sessionExpired) {
+      // The mode may already be guest, when the server ended the session
+      // while the sign-out ran, so the cleared notice is announced on its own.
+      _sessionExpired = false;
+      notify();
+    }
     _setMode(SessionMode.guest, reason: 'signed_out');
   }
 
@@ -142,8 +164,14 @@ class AuthSessionController extends SafeNotifier {
         _setMode(SessionMode.authenticated, reason: 'session_readable_again');
       }
     } else if (!stillAuthenticated) {
-      _setMode(SessionMode.guest, reason: 'session_ended');
+      _endSession(reason: 'session_ended');
     }
+  }
+
+  /// Drops to [SessionMode.guest] because the server ended the session.
+  void _endSession({required String reason}) {
+    _sessionExpired = true;
+    _setMode(SessionMode.guest, reason: reason);
   }
 
   /// Moves to [mode] and records why, so a report shows each sign-in, sign-out

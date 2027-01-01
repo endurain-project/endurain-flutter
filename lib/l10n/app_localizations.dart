@@ -492,7 +492,7 @@ abstract class AppLocalizations {
   /// **'This server requires a secure (HTTPS) connection'**
   String get errorInsecureTransportNotAllowed;
 
-  /// Error when token refresh fails - Used in: error_localizations.dart
+  /// Error when token refresh fails, and the notice above the app after the server ended the session; tapping the notice opens sign-in - Used in: error_localizations.dart, server_banner.dart
   ///
   /// In en, this message translates to:
   /// **'Your session expired. Please sign in again.'**

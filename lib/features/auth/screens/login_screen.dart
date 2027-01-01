@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/diagnostics/diagnostics_scope.dart';
@@ -64,7 +66,6 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
   final _mfaEntry = MfaCodeEntry();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  String _serverScheme = 'https';
 
   @override
   void initState() {
@@ -78,9 +79,19 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
       onLoginSuccess: () => widget.onLoginSuccess?.call(),
       onError: _showError,
     );
+    unawaited(_prefillSavedServer());
   }
 
-  String _serverUrlFor(String host) => '$_serverScheme://${host.trim()}';
+  Future<void> _prefillSavedServer() async {
+    final saved = await _controller.savedServer();
+    if (saved != null && mounted && _serverHostController.text.isEmpty) {
+      _serverHostController.text = saved.host;
+      _controller.selectServerScheme(saved.scheme);
+    }
+  }
+
+  String _serverUrlFor(String host) =>
+      '${_controller.serverScheme}://${host.trim()}';
 
   void _handleControllerChanged() {
     if (mounted) {
@@ -317,12 +328,8 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
     return [
       ServerProtocolSelector(
         label: l10n.serverProtocol,
-        value: _serverScheme,
-        onChanged: (value) {
-          setState(() {
-            _serverScheme = value;
-          });
-        },
+        value: _controller.serverScheme,
+        onChanged: _controller.selectServerScheme,
       ),
       const SizedBox(height: UIConstants.paddingStandard),
       AdaptiveTextFormField(

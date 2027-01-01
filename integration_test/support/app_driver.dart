@@ -99,6 +99,12 @@ class AppDriver {
     // selected protocol is visible until the dropdown is opened. Matching by
     // text avoids depending on the dropdown's widget type, which comes from the
     // `material_ui` package rather than `flutter/material.dart`.
+    //
+    // After an earlier sign-in the screen starts with that server's protocol,
+    // so HTTP may already be the one shown; tapping it would open the menu.
+    if (find.text('HTTPS').evaluate().isEmpty) {
+      return;
+    }
     if (find.text('HTTP').evaluate().isEmpty) {
       await tester.tap(find.text('HTTPS'));
       await tester.pump(const Duration(milliseconds: 500));

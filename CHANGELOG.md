@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The sign-in screen now fills in the server you signed in to last, so signing in again after a sign-out or an ended session does not mean typing its address again.
+- When your server ends the session, for example after its idle timeout (3 days without use by default), the app now says "Your session expired. Please sign in again." above the map. Tap it to sign in. Before, the app only showed the usual hint to sign in, with no reason.
+
 ## [v0.15.2+33] - 2026-12-29
 
 ### Added
