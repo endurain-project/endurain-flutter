@@ -118,7 +118,12 @@ class AuthSessionController extends SafeNotifier {
   /// when a server session expires). Activities keep recording locally and
   /// uploads resume once the user signs in again.
   void continueAsGuest() {
-    _sessionExpired = false;
+    if (_sessionExpired) {
+      // The mode may already be guest, when the server ended the session
+      // while the sign-out ran, so the cleared notice is announced on its own.
+      _sessionExpired = false;
+      notify();
+    }
     _setMode(SessionMode.guest, reason: 'signed_out');
   }
 

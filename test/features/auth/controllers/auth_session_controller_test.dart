@@ -298,6 +298,21 @@ void main() {
       controller.dispose();
     });
 
+    test('a sign-out clears the notice of an ended session', () async {
+      final controller = AuthSessionController(authService: _FakeAuthService());
+      controller.markAuthenticated();
+      await controller.revalidate();
+      var notified = false;
+      controller.addListener(() => notified = true);
+
+      // The server ended the session while the sign-out ran: already guest.
+      controller.continueAsGuest();
+
+      expect(controller.sessionExpired, isFalse);
+      expect(notified, isTrue);
+      controller.dispose();
+    });
+
     test('forgets an ended session once the notice is dismissed', () async {
       final controller = AuthSessionController(authService: _FakeAuthService());
       controller.markAuthenticated();
